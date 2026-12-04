@@ -7,7 +7,7 @@
 git clone https://github.com/mhho3082/dotfiles.git --depth=1
 cd dotfiles
 
-# Copy/update to ~/.config (backup first if needed)
+# Copy/update to ~/.config and ~/.pi/agent (backup first if needed)
 ./copy-to-config.sh
 ```
 
@@ -63,6 +63,7 @@ refer to their respective documentation for installation details:
   - [`tree-sitter-cli`](https://github.com/tree-sitter/tree-sitter) (required by Neovim's Treesitter)
   - [`github-cli`](https://cli.github.com/)
   - [`delta`](https://dandavison.github.io/delta/)
+  - [Pi agent](https://pi.dev/)
   - [`base-devel`](https://archlinux.org/groups/x86_64/base-devel/)
   - [`android-studio`](https://developer.android.com/studio)
   - LSP servers and formatters

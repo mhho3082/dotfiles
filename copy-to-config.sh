@@ -17,6 +17,10 @@ ignore_patterns=(
   "makefile"
   "vimium-options.json"
   "enhancer-for-youtube-options.json"
+  # auth.json` and session logs stay local and are intentionally not tracked;
+  # the Poe client ID in the extension is checked in because it is not a secret.
+  "pi/agent/auth.json"
+  "pi/agent/sessions/"
 )
 
 # Get all Git files in this repo
@@ -33,6 +37,25 @@ resolve_path() {
   else
     readlink -m $@
   fi
+}
+
+# Map tracked files to their on-disk destination
+config_path_for() {
+  local dotfile=$1
+
+  case "$dotfile" in
+    pi/agent/*)
+      resolve_path "${HOME}/.pi/agent/${dotfile#pi/agent/}"
+      ;;
+    *)
+      if [[ $dotfile != *"/"* ]]; then
+        # Copy files that don't use XDG_CONFIG_HOME (indicated by not being in its own dir inside the repo, eg `.bashrc`) to ~/
+        resolve_path "${HOME}/${dotfile}"
+      else
+        resolve_path "${config_dir}/${dotfile}"
+      fi
+      ;;
+  esac
 }
 
 # Copy executable attribute
@@ -96,12 +119,7 @@ for dotfile in $dotfiles; do
     continue
   fi
 
-  if [[ $dotfile != *"/"* ]]; then
-    # Copy files that don't use XDG_CONFIG_HOME (indicated by not being in its own dir inside the repo, eg `.bashrc`) to ~/
-    config_file=$(resolve_path "${HOME}/${dotfile}")
-  else
-    config_file=$(resolve_path "${config_dir}/${dotfile}")
-  fi
+  config_file=$(config_path_for "$dotfile")
 
   # No need to handle unmodified files (execpt executable attribute)
   if [[ -f "$config_file" ]] && cmp -s "$dotfile" "$config_file"; then

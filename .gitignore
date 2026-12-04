@@ -1,2 +1,4 @@
 .luarc.json
 .ltex/
+pi/agent/auth.json
+pi/agent/sessions/

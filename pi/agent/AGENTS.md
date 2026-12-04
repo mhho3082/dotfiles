@@ -1,5 +1,3 @@
-_Note: If you see this file as `AGENTS.example.md` instead of `AGENTS.md`, then this file is not in force. Refer to the actual `AGENTS.md` instead if it exists._
-
 ## Read These First
 
 These documents are the source of truth. Read the relevant ones before acting,
