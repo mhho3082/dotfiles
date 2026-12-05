@@ -1,8 +1,9 @@
 import { createServer } from "node:http";
-import { readFile } from "node:fs/promises";
+import { existsSync } from "node:fs";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { homedir } from "node:os";
 import { join } from "node:path";
-import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";
+import type { ExtensionAPI, ExtensionCommandContext } from "@earendil-works/pi-coding-agent";
 import type { OAuthCredentials, OAuthLoginCallbacks } from "@earendil-works/pi-ai";
 
 const POE_CLIENT_ID = "client_0098d990956942b2b54c0842d2b24bc7";
@@ -84,55 +85,85 @@ type PoeModel = {
 	maxTokens: number;
 };
 
+type PoeModelsResponse = {
+	data: unknown[];
+};
+
+function parseNumber(value: unknown): number | null {
+	if (typeof value === "number" && Number.isFinite(value)) return value;
+	if (typeof value === "string") {
+		const parsed = Number(value);
+		if (Number.isFinite(parsed)) return parsed;
+	}
+	return null;
+}
+
+function perTokenToPerMillion(value: unknown): number {
+	// Poe's pricing values are returned as $/token, while Pi stores model costs as $/1M tokens.
+	return (parseNumber(value) ?? 0) * 1_000_000;
+}
+
 function normalizeModel(raw: unknown): PoeModel | null {
 	if (!raw || typeof raw !== "object") return null;
 	const candidate = raw as {
 		id?: unknown;
-		name?: unknown;
 		reasoning?: unknown;
-		input?: unknown;
-		cost?: unknown;
-		contextWindow?: unknown;
-		maxTokens?: unknown;
+		architecture?: { input_modalities?: unknown };
+		pricing?: {
+			prompt?: unknown;
+			completion?: unknown;
+			input_cache_read?: unknown;
+			input_cache_write?: unknown;
+		} | null;
+		context_window?: {
+			context_length?: unknown;
+			max_output_tokens?: unknown;
+		} | null;
+		context_length?: unknown;
+		metadata?: { display_name?: unknown };
+		parameters?: { name?: unknown }[];
 	};
 	if (typeof candidate.id !== "string" || candidate.id.length === 0) return null;
-	const input =
-		Array.isArray(candidate.input) && candidate.input.every((item) => item === "text" || item === "image")
-			? (candidate.input as ("text" | "image")[])
-			: ["text"];
-	const cost =
-		candidate.cost &&
-		typeof candidate.cost === "object" &&
-		typeof (candidate.cost as { input?: unknown }).input === "number" &&
-		typeof (candidate.cost as { output?: unknown }).output === "number" &&
-		typeof (candidate.cost as { cacheRead?: unknown }).cacheRead === "number" &&
-		typeof (candidate.cost as { cacheWrite?: unknown }).cacheWrite === "number"
-			? (candidate.cost as { input: number; output: number; cacheRead: number; cacheWrite: number })
-			: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 };
+
+	const endpointInput = Array.isArray(candidate.architecture?.input_modalities)
+		? candidate.architecture.input_modalities.filter((item): item is "text" | "image" => item === "text" || item === "image")
+		: [];
+	const reasoningParameters = Array.isArray(candidate.parameters)
+		&& candidate.parameters.some((parameter) => parameter?.name === "reasoning_effort" || parameter?.name === "thinking_level");
+
 	return {
 		id: candidate.id,
-		name: typeof candidate.name === "string" && candidate.name.length > 0 ? candidate.name : `${candidate.id} (Poe)`,
-		reasoning: typeof candidate.reasoning === "boolean" ? candidate.reasoning : false,
-		input,
-		cost,
-		contextWindow: typeof candidate.contextWindow === "number" ? candidate.contextWindow : 128_000,
-		maxTokens: typeof candidate.maxTokens === "number" ? candidate.maxTokens : 16_384,
+		name:
+			typeof candidate.metadata?.display_name === "string" && candidate.metadata.display_name.length > 0
+				? candidate.metadata.display_name
+				: `${candidate.id} (Poe)`,
+		reasoning: candidate.reasoning != null || reasoningParameters,
+		input: endpointInput.length > 0 ? endpointInput : ["text"],
+		cost: {
+			input: perTokenToPerMillion(candidate.pricing?.prompt),
+			output: perTokenToPerMillion(candidate.pricing?.completion),
+			cacheRead: perTokenToPerMillion(candidate.pricing?.input_cache_read),
+			cacheWrite: perTokenToPerMillion(candidate.pricing?.input_cache_write),
+		},
+		contextWindow: parseNumber(candidate.context_window?.context_length) ?? parseNumber(candidate.context_length) ?? 128_000,
+		maxTokens: parseNumber(candidate.context_window?.max_output_tokens) ?? 16_384,
 	};
+}
+
+function extractPoeModels(parsed: unknown): PoeModel[] {
+	const rawModels = parsed && typeof parsed === "object" && Array.isArray((parsed as PoeModelsResponse).data)
+		? (parsed as PoeModelsResponse).data
+		: [];
+	if (rawModels.length === 0 && parsed && typeof parsed === "object") {
+		console.warn(`[poe-pi] ${EXTRA_MODELS_PATH} must be a /v1/models response object with a { "data": [...] } array`);
+	}
+	return rawModels.map(normalizeModel).filter((model): model is PoeModel => model !== null);
 }
 
 async function loadExtraModels(): Promise<PoeModel[]> {
 	try {
 		const text = await readFile(EXTRA_MODELS_PATH, "utf8");
-		const parsed = JSON.parse(text) as unknown;
-		const rawModels = Array.isArray(parsed)
-			? parsed
-			: parsed && typeof parsed === "object" && Array.isArray((parsed as { models?: unknown }).models)
-				? (parsed as { models: unknown[] }).models
-				: [];
-		if (rawModels.length === 0 && parsed && typeof parsed === "object") {
-			console.warn(`[poe-pi] ${EXTRA_MODELS_PATH} must be an array or { "models": [...] }`);
-		}
-		return rawModels.map(normalizeModel).filter((model): model is PoeModel => model !== null);
+		return extractPoeModels(JSON.parse(text) as unknown);
 	} catch (error) {
 		if (error instanceof Error && "code" in error && (error as NodeJS.ErrnoException).code === "ENOENT") {
 			return [];
@@ -140,6 +171,47 @@ async function loadExtraModels(): Promise<PoeModel[]> {
 		console.warn(`[poe-pi] could not read or parse ${EXTRA_MODELS_PATH}: ${error instanceof Error ? error.message : String(error)}`);
 		return [];
 	}
+}
+
+function getPoeModelIds(models: readonly PoeModel[]): string[] {
+	return models.map((model) => model.id);
+}
+
+function formatPoeModelDiff(currentIds: readonly string[], nextIds: readonly string[]): string {
+	const currentSet = new Set(currentIds);
+	const nextSet = new Set(nextIds);
+	const added = nextIds.filter((id) => !currentSet.has(id));
+	const removed = currentIds.filter((id) => !nextSet.has(id));
+	return [
+		"Add:",
+		...(added.length === 0 ? ["  none"] : added.map((id) => `  + ${id}`)),
+		"Remove:",
+		...(removed.length === 0 ? ["  none"] : removed.map((id) => `  - ${id}`)),
+	].join("\n");
+}
+
+async function fetchPoeModels(apiKey: string, signal?: AbortSignal): Promise<unknown> {
+	const response = await fetch(`${POE_API_BASE}/models`, {
+		signal,
+		headers: {
+			Authorization: `Bearer ${apiKey}`,
+		},
+	});
+	if (!response.ok) {
+		throw new Error(`Poe model fetch failed: ${response.status} ${await response.text()}`);
+	}
+	return await response.json();
+}
+
+async function savePoeModelsFile(parsed: unknown): Promise<void> {
+	await mkdir(join(homedir(), ".pi", "agent"), { recursive: true });
+	await writeFile(EXTRA_MODELS_PATH, `${JSON.stringify(parsed, null, 2)}\n`, "utf8");
+}
+
+async function reloadPoeModels(ctx: ExtensionCommandContext): Promise<void> {
+	const result = await ctx.modelRegistry.refresh({ providers: ["poe"], allowNetwork: false });
+	const error = result.errors.get("poe");
+	if (error) throw error;
 }
 
 async function generatePKCE(): Promise<{ verifier: string; challenge: string }> {
@@ -308,19 +380,51 @@ function startCallbackServer(expectedState: string): Promise<{ waitForCode(): Pr
 }
 
 export default async function (pi: ExtensionAPI) {
-	const extraModels = await loadExtraModels();
 	pi.registerProvider("poe", {
 		name: "Poe",
 		baseUrl: POE_API_BASE,
 		apiKey: "$POE_API_KEY",
 		api: "openai-responses",
 		authHeader: true,
-		refreshModels: async () => extraModels,
+		refreshModels: loadExtraModels,
 		oauth: {
 			name: "Poe",
 			login: loginPoe,
 			refreshToken: refreshPoeToken,
 			getApiKey: (credentials) => credentials.access,
 		},
+	});
+
+	pi.registerCommand("poe-sync-models", {
+		description: "Fetch Poe model IDs from /v1/models",
+		handler: async (_args, ctx) => {
+			const auth = await ctx.modelRegistry.getProviderAuth("poe");
+			if (!auth?.auth.apiKey) {
+				ctx.ui.notify("Run /login poe first to sync Poe models.", "warning");
+				return;
+			}
+
+			const fetched = await fetchPoeModels(auth.auth.apiKey, ctx.signal);
+			const nextModels = extractPoeModels(fetched);
+			const nextIds = getPoeModelIds(nextModels);
+			const fileExists = existsSync(EXTRA_MODELS_PATH);
+
+			if (fileExists) {
+				const currentModels = await loadExtraModels();
+				const currentIds = getPoeModelIds(currentModels);
+				const confirmed = await ctx.ui.confirm("Update Poe models?", `${formatPoeModelDiff(currentIds, nextIds)}\n\nUpdate ${EXTRA_MODELS_PATH}?`);
+				if (!confirmed) return;
+			}
+
+			await savePoeModelsFile(fetched);
+			await reloadPoeModels(ctx);
+			ctx.ui.notify("Poe models reloaded.", "info");
+		},
+	});
+
+	pi.on("session_start", (event, ctx) => {
+		if (event.reason !== "startup" || existsSync(EXTRA_MODELS_PATH)) return;
+		if (!ctx.modelRegistry.getProviderAuthStatus("poe").configured) return;
+		ctx.ui.notify(`Poe model cache is missing. Run /poe-sync-models to create ${EXTRA_MODELS_PATH}.`, "warning");
 	});
 }

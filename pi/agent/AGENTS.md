@@ -147,8 +147,7 @@ _This section applies only to projects with rendered user interfaces._
 - Use specialized internationalization libraries only if they were already installed,
   or if the user explicitly requests so.
 - The user might use below short forms to denote specific languages.
-  This is a custom in Hong Kong English technical jargon,
-  carries no specific meaning, and does not replace ISO 639.
+  This is a habit of the user, carries no specific meaning, and does not replace ISO 639.
   - EN, en, 英: English
   - TC, tc, 繁體, 繁: Traditional Chinese
   - SC, sc, 简体, 简: Simplified Chinese
