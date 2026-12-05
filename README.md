@@ -60,10 +60,13 @@ refer to their respective documentation for installation details:
   - [`trash-cli`](https://github.com/andreafrancia/trash-cli)
 - Coding
   - [`neovim`](https://neovim.io/)
+  - [`pi`](https://pi.dev/)
+    - [`@juicesharp/rpiv-ask-user-question`](https://www.npmjs.com/package/@juicesharp/rpiv-ask-user-question)
+    - [`@juicesharp/rpiv-btw`](https://www.npmjs.com/package/@juicesharp/rpiv-btw)
+    - [`pi-web-lookup`](https://www.npmjs.com/package/pi-web-lookup)
   - [`tree-sitter-cli`](https://github.com/tree-sitter/tree-sitter) (required by Neovim's Treesitter)
   - [`github-cli`](https://cli.github.com/)
   - [`delta`](https://dandavison.github.io/delta/)
-  - [Pi agent](https://pi.dev/)
   - [`base-devel`](https://archlinux.org/groups/x86_64/base-devel/)
   - [`android-studio`](https://developer.android.com/studio)
   - LSP servers and formatters

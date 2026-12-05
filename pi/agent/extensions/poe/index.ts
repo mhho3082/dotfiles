@@ -75,9 +75,12 @@ const DONE_HTML = `<!doctype html>
 </body>
 </html>`;
 
+type PoeApi = "openai-responses" | "openai-completions" | "anthropic-messages";
+
 type PoeModel = {
 	id: string;
 	name: string;
+	api?: PoeApi;
 	reasoning: boolean;
 	input: ("text" | "image")[];
 	cost: { input: number; output: number; cacheRead: number; cacheWrite: number };
@@ -121,8 +124,12 @@ function normalizeModel(raw: unknown): PoeModel | null {
 		} | null;
 		context_length?: unknown;
 		metadata?: { display_name?: unknown };
+		supported_endpoints?: unknown;
 		parameters?: { name?: unknown }[];
 	};
+	const supportedEndpoints = Array.isArray(candidate.supported_endpoints)
+		? candidate.supported_endpoints.filter((endpoint): endpoint is string => typeof endpoint === "string")
+		: [];
 	if (typeof candidate.id !== "string" || candidate.id.length === 0) return null;
 
 	const endpointInput = Array.isArray(candidate.architecture?.input_modalities)
@@ -137,6 +144,7 @@ function normalizeModel(raw: unknown): PoeModel | null {
 			typeof candidate.metadata?.display_name === "string" && candidate.metadata.display_name.length > 0
 				? candidate.metadata.display_name
 				: `${candidate.id} (Poe)`,
+		api: selectPoeApi(supportedEndpoints),
 		reasoning: candidate.reasoning != null || reasoningParameters,
 		input: endpointInput.length > 0 ? endpointInput : ["text"],
 		cost: {
@@ -148,6 +156,13 @@ function normalizeModel(raw: unknown): PoeModel | null {
 		contextWindow: parseNumber(candidate.context_window?.context_length) ?? parseNumber(candidate.context_length) ?? 128_000,
 		maxTokens: parseNumber(candidate.context_window?.max_output_tokens) ?? 16_384,
 	};
+}
+
+function selectPoeApi(supportedEndpoints: readonly string[]): PoeApi | undefined {
+	if (supportedEndpoints.includes("/v1/responses")) return "openai-responses";
+	if (supportedEndpoints.includes("/v1/messages")) return "anthropic-messages";
+	if (supportedEndpoints.includes("/v1/chat/completions")) return "openai-completions";
+	return undefined;
 }
 
 function extractPoeModels(parsed: unknown): PoeModel[] {
