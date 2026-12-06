@@ -17,6 +17,11 @@ If these documents disagree with each other or with the code, treat an explicit
 user instruction as final, then `SPECS.md` for behaviour and `AGENTS.md` for how
 code is written. Flag the discrepancy to the user so the stale source can be fixed.
 
+## On Tool Use
+
+- Check `pwd` before running shell commands; use the shortest correct path.
+- Use more efficient command alternatives if they exist.
+
 ## On Workflow
 
 - Define "done" first before making any changes.

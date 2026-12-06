@@ -64,6 +64,7 @@ refer to their respective documentation for installation details:
     - [`@juicesharp/rpiv-ask-user-question`](https://www.npmjs.com/package/@juicesharp/rpiv-ask-user-question)
     - [`@juicesharp/rpiv-btw`](https://www.npmjs.com/package/@juicesharp/rpiv-btw)
     - [`pi-web-lookup`](https://www.npmjs.com/package/pi-web-lookup)
+    - [`pi-context-view`](https://www.npmjs.com/package/pi-context-view)
   - [`tree-sitter-cli`](https://github.com/tree-sitter/tree-sitter) (required by Neovim's Treesitter)
   - [`github-cli`](https://cli.github.com/)
   - [`delta`](https://dandavison.github.io/delta/)
