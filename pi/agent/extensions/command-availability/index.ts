@@ -44,7 +44,7 @@ async function probeAccessibleCommands(
 		return `if command -v ${command.name} >/dev/null 2>&1; then printf '%s\\n' ${shellQuote(command.name)}; fi`;
 	}).join("\n");
 
-	const result = await pi.exec("sh", ["-lc", script], {
+	const result = await pi.exec("sh", ["-c", script], {
 		cwd: ctx.cwd,
 		signal: ctx.signal,
 		timeout: 2_000,

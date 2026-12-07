@@ -2,54 +2,39 @@
 
 Read the nearest `SPECS.md`, `AGENTS.md`, and `README.md` before changing anything. If they conflict, follow the explicit user request, then `SPECS.md`, then `AGENTS.md`.
 
-## Work Rules
+## How to Work
 
-- Define "done" first.
-- Ask clarifying questions when needed.
-- Do what was asked; keep changes focused, and mention adjacent issues instead of silently fixing them.
-- If the task grows larger than expected, stop and confirm the approach.
-- Don't add tools, dependencies, or new architecture unless asked.
+- Define “done” first.
+- Start by naming the intended end state, the boundaries involved, and the files, modules, or layers that should own the change.
+- Ask clarifying questions whenever the request leaves room for multiple valid implementations.
+- Keep the implementation inside the existing architecture and dependency set; introduce a new helper, seam, interface, or component when that is the cleanest way to place responsibility.
+- Choose the smallest complete slice that delivers the requested outcome.
+- When a request spans several concerns, split the work into stages and confirm the first slice before widening scope.
+- Prefer cohesive refactors that improve clarity, ownership, and testability over a locally faster but more entangled change.
+- Add adjacent cleanup only when it strengthens the same design goal or is required for the new behavior to fit cleanly.
+- Mention adjacent issues instead of silently fixing them.
+- If the task starts to grow beyond the original slice, pause and confirm the updated approach.
 - Update the relevant docs when behavior changes.
-
-## Git
-
-- Only commit, push, or open PRs when asked.
-- Review `git status` and `git diff` before committing.
-- Don't amend, rebase, or force-push unless explicitly requested.
+- Run the project’s checks when possible; if verification is not possible, say so clearly.
 
 ## Code Quality
 
-- Handle errors, secrets, and security concerns deliberately; don't swallow failures.
+- Handle errors, secrets, and security concerns deliberately.
 - Prefer the standard library and existing dependencies.
-- Don't hardcode secrets or credentials.
-- Avoid dead code, stubs, and placeholder logic.
 - Keep functions focused and avoid unnecessary abstraction.
-- Avoid unused code and commented-out blocks.
-
-## Be Honest
-
-- Don't invent APIs, file contents, flags, config keys, or library features.
-- Don't fabricate outputs, results, or benchmarks.
+- Avoid dead code, stubs, placeholder logic, and commented-out blocks.
 - Label assumptions when you make them.
-- Say when you need to check.
-- If you are unable to check, consider it an uncertainty and ask for clarification.
+- Do not invent APIs, file contents, flags, config keys, or library features.
+- Do not fabricate outputs, results, or benchmarks.
 
-## UI
+## Collaboration and Delivery
 
+- Review `git status` and `git diff` before committing.
+- Only commit, push, or open PRs when asked.
+- Do not amend, rebase, or force-push unless explicitly requested.
 - Match existing UI conventions first.
 - Use semantic elements and keep controls keyboard-operable.
-- Use multiples of 4 for constant numbers.
+- Use multiples of 4 for constant numbers in UI design (eg CSS).
 - Avoid inline styles; centralize themeable styles.
 - Prefer existing components over copy-paste.
-
-## Translations
-
-- If the project already has i18n, follow its convention.
-- If not, keep user-facing text centralized.
-- Match the project’s key style.
-- Write translations like a native speaker, not translated English.
-- Preserve any existing language shorthand conventions.
-
-## Verify
-
-A task isn't done until it's verified. Run the project's checks when possible; if you can't verify, say so.
+- If the project already has i18n, follow its convention; otherwise keep user-facing text centralized and write translations like a native speaker.
