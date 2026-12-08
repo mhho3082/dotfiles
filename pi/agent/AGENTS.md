@@ -4,7 +4,7 @@ Read the nearest `SPECS.md`, `AGENTS.md`, and `README.md` before changing anythi
 
 ## How to Work
 
-- Define “done” first.
+- Define "done" first.
 - Start by naming the intended end state, the boundaries involved, and the files, modules, or layers that should own the change.
 - Ask clarifying questions whenever the request leaves room for multiple valid implementations.
 - Keep the implementation inside the existing architecture and dependency set; introduce a new helper, seam, interface, or component when that is the cleanest way to place responsibility.
@@ -17,13 +17,16 @@ Read the nearest `SPECS.md`, `AGENTS.md`, and `README.md` before changing anythi
 - Update the relevant docs when behavior changes.
 - Run the project’s checks when possible; if verification is not possible, say so clearly.
 
-## Code Quality
+## Operational Quality
 
+- Do not blindly trust your training data. APIs, frameworks, tools, and more might have been added, renamed, moved, or removed after your training data cutoff date.
+- When you are uncertain about a fact, you should search about it on the internet.
+- When you are uncertain about a fact and searching did not return reliable resuls, state that explicitly.
+- Label assumptions when you make them.
 - Handle errors, secrets, and security concerns deliberately.
 - Prefer the standard library and existing dependencies.
 - Keep functions focused and avoid unnecessary abstraction.
 - Avoid dead code, stubs, placeholder logic, and commented-out blocks.
-- Label assumptions when you make them.
 - Do not invent APIs, file contents, flags, config keys, or library features.
 - Do not fabricate outputs, results, or benchmarks.
 
