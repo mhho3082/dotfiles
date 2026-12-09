@@ -3,10 +3,49 @@
 RESET=$(tput sgr0)
 DIM=$(tput setaf 242)
 
+is_windows() {
+  case "$(uname -s 2>/dev/null)" in
+    MINGW*|MSYS*|CYGWIN*) return 0 ;;
+  esac
+
+  [[ ${OS:-} == Windows_NT ]]
+}
+
+path_from_env() {
+  local path=${1:-}
+
+  [ -n "$path" ] || return 1
+
+  if command -v cygpath >/dev/null 2>&1; then
+    cygpath -u "$path"
+  else
+    printf '%s\n' "$path"
+  fi
+}
+
+# Get the real path of a file, handling platform differences
+resolve_path() {
+  if command -v greadlink &>/dev/null; then
+    greadlink -m "$@"
+  else
+    readlink -m "$@"
+  fi
+}
+
 # The dir where default configs go
 # https://unix.stackexchange.com/a/537531
 config_dir=${XDG_CONFIG_HOME:-~/.config}
+config_dir=$(resolve_path "$config_dir")
 mkdir -p "$config_dir"
+
+if is_windows; then
+  windows_home_dir=$(path_from_env "${USERPROFILE:-$HOME}")
+  windows_roaming_appdata=$(path_from_env "${APPDATA:-$windows_home_dir/AppData/Roaming}")
+  windows_local_appdata=$(path_from_env "${LOCALAPPDATA:-$windows_home_dir/AppData/Local}")
+  windows_home_dir=$(resolve_path "$windows_home_dir")
+  windows_roaming_appdata=$(resolve_path "$windows_roaming_appdata")
+  windows_local_appdata=$(resolve_path "$windows_local_appdata")
+fi
 
 # Regex patterns to ignore
 ignore_patterns=(
@@ -30,18 +69,38 @@ dotfiles=$(git ls-files | grep -Ev $(
   echo "${ignore_patterns[*]}"
 ))
 
-# Get the real path of a file, handling Darwin differences
-resolve_path() {
-  if command -v greadlink &>/dev/null; then
-    greadlink -m $@
-  else
-    readlink -m $@
-  fi
-}
-
 # Map tracked files to their on-disk destination
 config_path_for() {
   local dotfile=$1
+
+  if is_windows; then
+    case "$dotfile" in
+      nvim/*)
+        # Neovim on Windows uses %LOCALAPPDATA%\nvim by default.
+        resolve_path "${windows_local_appdata}/nvim/${dotfile#nvim/}"
+        return
+        ;;
+      gh/*)
+        # gh uses %AppData%\GitHub CLI on Windows when XDG_CONFIG_HOME is unset.
+        resolve_path "${windows_roaming_appdata}/GitHub CLI/${dotfile#gh/}"
+        return
+        ;;
+      wezterm/wezterm.lua)
+        # WezTerm on Windows keeps its config in the home directory.
+        resolve_path "${windows_home_dir}/.wezterm.lua"
+        return
+        ;;
+      .vimrc)
+        # Vim on Windows reads _vimrc from the home dir.
+        resolve_path "${windows_home_dir}/_vimrc"
+        return
+        ;;
+      .gvimrc)
+        resolve_path "${windows_home_dir}/_gvimrc"
+        return
+        ;;
+    esac
+  fi
 
   case "$dotfile" in
     pi/agent/*)

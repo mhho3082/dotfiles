@@ -11,6 +11,11 @@ cd dotfiles
 ./copy-to-config.sh
 ```
 
+Linux is the main target for this repo.
+On Windows (run from Git Bash),
+the script makes best-effort Windows-specific overrides where it helps,
+such as `%LOCALAPPDATA%\nvim` for Neovim.
+
 ## Features
 
 - Setup and update with little overhead

@@ -7,9 +7,10 @@ if wezterm.config_builder then
   config = wezterm.config_builder()
 end
 
--- Check if the target platform is macOS
+-- Check if the target platform is macOS/Windows
 -- https://github.com/wez/wezterm/discussions/4728
 local is_darwin = wezterm.target_triple:find("darwin") ~= nil
+local is_windows = wezterm.target_triple:find("windows") ~= nil
 
 -- Use JetBrains Mono (built-in)
 -- Emojis will need Noto Emoji installed
@@ -73,7 +74,7 @@ config.visual_bell = {
   fade_out_duration_ms = 150,
 }
 
-if not is_darwin then
+if not is_darwin and not is_windows then
   -- Fix cursor theme on i3
   -- https://github.com/wezterm/wezterm/issues/1742#issuecomment-1075333507
   local xcursor_size = nil

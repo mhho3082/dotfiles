@@ -40,15 +40,28 @@ async function probeAccessibleCommands(
 	pi: ExtensionAPI,
 	ctx: ExtensionContext,
 ): Promise<CommandInfo[]> {
-	const script = POTENTIAL_COMMANDS.map((command) => {
-		return `if command -v ${command.name} >/dev/null 2>&1; then printf '%s\\n' ${shellQuote(command.name)}; fi`;
-	}).join("\n");
-
-	const result = await pi.exec("sh", ["-c", script], {
-		cwd: ctx.cwd,
-		signal: ctx.signal,
-		timeout: 2_000,
-	});
+	const isWindows = process.platform === "win32";
+	const result = await pi.exec(
+		isWindows ? "cmd" : "sh",
+		isWindows
+			? [
+				"/d",
+				"/s",
+				"/c",
+				`for %%C in (${POTENTIAL_COMMANDS.map((command) => command.name).join(" ")}) do @(where %%C >nul 2>&1 && echo %%C) & exit /b 0`,
+			]
+			: [
+				"-c",
+				POTENTIAL_COMMANDS.map((command) => {
+					return `if command -v ${command.name} >/dev/null 2>&1; then printf '%s\\n' ${shellQuote(command.name)}; fi`;
+				}).join("\n"),
+			],
+		{
+			cwd: ctx.cwd,
+			signal: ctx.signal,
+			timeout: 2_000,
+		},
+	);
 
 	if (result.code !== 0 && !result.killed) {
 		console.warn(
