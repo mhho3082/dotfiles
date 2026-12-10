@@ -48,7 +48,7 @@ async function probeAccessibleCommands(
 				"/d",
 				"/s",
 				"/c",
-				`for %%C in (${POTENTIAL_COMMANDS.map((command) => command.name).join(" ")}) do @(where %%C >nul 2>&1 && echo %%C) & exit /b 0`,
+				`for %C in (${POTENTIAL_COMMANDS.map((command) => command.name).join(" ")}) do @(where %C >nul 2>&1 && echo %C)`,
 			]
 			: [
 				"-c",
@@ -63,13 +63,16 @@ async function probeAccessibleCommands(
 		},
 	);
 
-	if (result.code !== 0 && !result.killed) {
+	const stdout = result.stdout.trim();
+	const stderr = result.stderr.trim();
+
+	if (result.code !== 0 && !result.killed && stdout.length === 0 && stderr.length > 0) {
 		console.warn(
-			`[command-availability] command probe exited with code ${result.code}: ${result.stderr.trim()}`,
+			`[command-availability] command probe exited with code ${result.code}: ${stderr}`,
 		);
 	}
 
-	const availableCommandNames = result.stdout
+	const availableCommandNames = stdout
 		.split(/\r?\n/)
 		.map((line: string) => line.trim())
 		.filter((line: string) => line.length > 0);
