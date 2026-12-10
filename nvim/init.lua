@@ -150,298 +150,307 @@ vim.api.nvim_create_autocmd("FileType", {
   end),
 })
 
------------------
--- COLORSCHEME --
------------------
+local is_vscode = vim.g.vscode == true or vim.g.vscode == 1
 
-vim.pack.add({ { src = "https://github.com/sainnhe/gruvbox-material" } })
-vim.g.gruvbox_material_background = "hard"
-vim.g.gruvbox_material_better_performance = true
-vim.cmd.colorscheme("gruvbox-material")
+if is_vscode then
+  -- VSCode extension: skip Neovim-only UI, plugin, and LSP setup.
+else
+  -- ordinary Nvim
 
-----------------
--- STATUSLINE --
-----------------
+  -----------------
+  -- COLORSCHEME --
+  -----------------
 
--- Global statusline and command line
-vim.opt.laststatus = 3
-vim.opt.cmdheight = 1
+  vim.pack.add({ { src = "https://github.com/sainnhe/gruvbox-material" } })
+  vim.g.gruvbox_material_background = "hard"
+  vim.g.gruvbox_material_better_performance = true
+  vim.cmd.colorscheme("gruvbox-material")
 
--- Based on https://github.com/nvim-lualine/lualine.nvim/blob/master/lua/lualine/utils/mode.lua
-function Statusline_mode()
-  local map = {
-    ["n"] = "NORMAL",
-    ["no"] = "O-PENDING",
-    ["nov"] = "O-PENDING",
-    ["noV"] = "O-PENDING",
-    ["no\22"] = "O-PENDING",
-    ["niI"] = "NORMAL",
-    ["niR"] = "NORMAL",
-    ["niV"] = "NORMAL",
-    ["nt"] = "NORMAL",
-    ["ntT"] = "NORMAL",
-    ["v"] = "VISUAL",
-    ["vs"] = "VISUAL",
-    ["V"] = "V-LINE",
-    ["Vs"] = "V-LINE",
-    ["\22"] = "V-BLOCK",
-    ["\22s"] = "V-BLOCK",
-    ["s"] = "SELECT",
-    ["S"] = "S-LINE",
-    ["\19"] = "S-BLOCK",
-    ["i"] = "INSERT",
-    ["ic"] = "INSERT",
-    ["ix"] = "INSERT",
-    ["R"] = "REPLACE",
-    ["Rc"] = "REPLACE",
-    ["Rx"] = "REPLACE",
-    ["Rv"] = "V-REPLACE",
-    ["Rvc"] = "V-REPLACE",
-    ["Rvx"] = "V-REPLACE",
-    ["c"] = "COMMAND",
-    ["cv"] = "EX",
-    ["ce"] = "EX",
-    ["r"] = "REPLACE",
-    ["rm"] = "MORE",
-    ["r?"] = "CONFIRM",
-    ["!"] = "SHELL",
-    ["t"] = "TERMINAL",
-  }
-  local hl_map = {
-    ["COMMAND"] = "MiniStatuslineModeCommand",
-    ["EX"] = "MiniStatuslineModeCommand",
-    ["INSERT"] = "MiniStatuslineModeInsert",
-    ["NORMAL"] = "MiniStatuslineModeNormal",
-    ["REPLACE"] = "MiniStatuslineModeReplace",
-    ["V-REPLACE"] = "MiniStatuslineModeReplace",
-    ["VISUAL"] = "MiniStatuslineModeVisual",
-    ["V-LINE"] = "MiniStatuslineModeVisual",
-    ["V-BLOCK"] = "MiniStatuslineModeVisual",
-    ["SELECT"] = "MiniStatuslineModeVisual",
-    ["S-LINE"] = "MiniStatuslineModeVisual",
-    ["S-BLOCK"] = "MiniStatuslineModeVisual",
-  }
-  local mode = vim.api.nvim_get_mode().mode
-  mode = map[mode] or mode
-  local hl = hl_map[mode] or "MiniStatuslineModeOther"
-  return table.concat({ "%#" .. hl .. "#", " ", mode, " ", "%*" })
-end
+  ----------------
+  -- STATUSLINE --
+  ----------------
 
--- Based on https://vieitesss.github.io/posts/Neovim-custom-status-line/
-function Statusline_git()
-  local git_info = vim.b.gitsigns_status_dict
-  if not git_info or git_info.head == "" then
-    return ""
+  -- Global statusline and command line
+  vim.opt.laststatus = 3
+  vim.opt.cmdheight = 1
+
+  -- Based on https://github.com/nvim-lualine/lualine.nvim/blob/master/lua/lualine/utils/mode.lua
+  function Statusline_mode()
+    local map = {
+      ["n"] = "NORMAL",
+      ["no"] = "O-PENDING",
+      ["nov"] = "O-PENDING",
+      ["noV"] = "O-PENDING",
+      ["no\22"] = "O-PENDING",
+      ["niI"] = "NORMAL",
+      ["niR"] = "NORMAL",
+      ["niV"] = "NORMAL",
+      ["nt"] = "NORMAL",
+      ["ntT"] = "NORMAL",
+      ["v"] = "VISUAL",
+      ["vs"] = "VISUAL",
+      ["V"] = "V-LINE",
+      ["Vs"] = "V-LINE",
+      ["\22"] = "V-BLOCK",
+      ["\22s"] = "V-BLOCK",
+      ["s"] = "SELECT",
+      ["S"] = "S-LINE",
+      ["\19"] = "S-BLOCK",
+      ["i"] = "INSERT",
+      ["ic"] = "INSERT",
+      ["ix"] = "INSERT",
+      ["R"] = "REPLACE",
+      ["Rc"] = "REPLACE",
+      ["Rx"] = "REPLACE",
+      ["Rv"] = "V-REPLACE",
+      ["Rvc"] = "V-REPLACE",
+      ["Rvx"] = "V-REPLACE",
+      ["c"] = "COMMAND",
+      ["cv"] = "EX",
+      ["ce"] = "EX",
+      ["r"] = "REPLACE",
+      ["rm"] = "MORE",
+      ["r?"] = "CONFIRM",
+      ["!"] = "SHELL",
+      ["t"] = "TERMINAL",
+    }
+    local hl_map = {
+      ["COMMAND"] = "MiniStatuslineModeCommand",
+      ["EX"] = "MiniStatuslineModeCommand",
+      ["INSERT"] = "MiniStatuslineModeInsert",
+      ["NORMAL"] = "MiniStatuslineModeNormal",
+      ["REPLACE"] = "MiniStatuslineModeReplace",
+      ["V-REPLACE"] = "MiniStatuslineModeReplace",
+      ["VISUAL"] = "MiniStatuslineModeVisual",
+      ["V-LINE"] = "MiniStatuslineModeVisual",
+      ["V-BLOCK"] = "MiniStatuslineModeVisual",
+      ["SELECT"] = "MiniStatuslineModeVisual",
+      ["S-LINE"] = "MiniStatuslineModeVisual",
+      ["S-BLOCK"] = "MiniStatuslineModeVisual",
+    }
+    local mode = vim.api.nvim_get_mode().mode
+    mode = map[mode] or mode
+    local hl = hl_map[mode] or "MiniStatuslineModeOther"
+    return table.concat({ "%#" .. hl .. "#", " ", mode, " ", "%*" })
   end
 
-  return table.concat({
-    "[󰊢 ",
-    git_info.head,
-    git_info.added and git_info.added > 0 and (" +" .. git_info.added) or "",
-    git_info.changed and git_info.changed > 0 and (" ~" .. git_info.changed) or "",
-    git_info.removed and git_info.removed > 0 and (" -" .. git_info.removed) or "",
-    "]",
-  })
-end
-
-function Statusline_diagnostic()
-  local levels = vim.diagnostic.severity
-  local error = #vim.diagnostic.get(0, { severity = levels.ERROR }) or 0
-  local warn = #vim.diagnostic.get(0, { severity = levels.WARN }) or 0
-  local info = #vim.diagnostic.get(0, { severity = levels.INFO }) or 0
-  local hint = #vim.diagnostic.get(0, { severity = levels.HINT }) or 0
-  if error == 0 and warn == 0 and info == 0 and hint == 0 then
-    return ""
-  end
-
-  return table.concat({
-    "[LSP",
-    error > 0 and " 󰅚 " .. error or "",
-    warn > 0 and " 󰀪 " .. warn or "",
-    info > 0 and " 󰋽 " .. info or "",
-    hint > 0 and " 󰌶 " .. hint or "",
-    "]",
-  })
-end
-
-function Statusline_macro()
-  local register = vim.fn.reg_recording()
-  return register ~= "" and ("[rec @" .. register .. "]") or ""
-end
-
--- Based on https://github.com/nvim-lualine/lualine.nvim/blob/master/lua/lualine/components/searchcount.lua
-function Statusline_search()
-  if vim.v.hlsearch == 0 then
-    return ""
-  end
-
-  local ok, result = pcall(vim.fn.searchcount, { maxcount = 99, timeout = 500 })
-  if not ok or next(result) == nil then
-    return ""
-  end
-
-  -- Based on Neovim help files
-  local format = "[%d/%d]"
-  if result.incomplete == 1 then
-    format = "[?/??]"
-  elseif result.incomplete == 2 then
-    format = result.current > result.maxcount and "[>%d/>%d]" or "[%d/>%d]"
-  end
-  return string.format(format, result.current, result.total)
-end
-
--- Based on https://www.reddit.com/r/neovim/comments/z2tgf5/how_to_show_selected_characterline_count_on/
-function Statusline_selection()
-  local mode = vim.fn.mode()
-  if mode == "v" or mode == "V" or mode == "\22" then
-    local wc = vim.fn.wordcount()
-    if wc.visual_chars ~= nil then
-      local lines = math.abs(vim.fn.line(".") - vim.fn.line("v")) + 1
-      return string.format("%d(%d)x%d", wc.visual_chars, wc.visual_words, lines)
+  -- Based on https://vieitesss.github.io/posts/Neovim-custom-status-line/
+  function Statusline_git()
+    local git_info = vim.b.gitsigns_status_dict
+    if not git_info or git_info.head == "" then
+      return ""
     end
+
+    return table.concat({
+      "[󰊢 ",
+      git_info.head,
+      git_info.added and git_info.added > 0 and (" +" .. git_info.added) or "",
+      git_info.changed and git_info.changed > 0 and (" ~" .. git_info.changed) or "",
+      git_info.removed and git_info.removed > 0 and (" -" .. git_info.removed) or "",
+      "]",
+    })
   end
-  return ""
-end
 
-local spinner_frames = { "⠋", "⠙", "⠹", "⠸", "⠼", "⠴", "⠦", "⠧", "⠇", "⠏" }
-local spinner_counter = 1
-function Statusline_spinner()
-  local frame = spinner_frames[spinner_counter]
-  spinner_counter = (spinner_counter % #spinner_frames) + 1
-  return frame
-end
+  function Statusline_diagnostic()
+    local levels = vim.diagnostic.severity
+    local error = #vim.diagnostic.get(0, { severity = levels.ERROR }) or 0
+    local warn = #vim.diagnostic.get(0, { severity = levels.WARN }) or 0
+    local info = #vim.diagnostic.get(0, { severity = levels.INFO }) or 0
+    local hint = #vim.diagnostic.get(0, { severity = levels.HINT }) or 0
+    if error == 0 and warn == 0 and info == 0 and hint == 0 then
+      return ""
+    end
 
--- Ideas from Neovim docs and https://zignar.net/2022/01/21/a-boring-statusline-for-neovim/
-vim.opt.statusline = table.concat({
-  "%{%v:lua.Statusline_mode()%}",
-  " %<%f",
-  "%( [%M%R%H]%)",
-  "%#MiniStatuslineFilename#",
-  "%( %{%v:lua.Statusline_git()%}%)",
-  "%( %{%v:lua.Statusline_diagnostic()%}%)",
-  "%#Constant#",
-  "%( %{v:lua.vim.lsp.status()?v:lua.Statusline_spinner():''}%)",
-  "%=",
-  "%#MiniStatuslineFilename#",
-  "%{&filetype}",
-  "%#warningmsg#",
-  "%( %{&ff=='unix'?'':'format:'..&ff}%)",
-  "%( %{((&fenc==''||&fenc=='utf-8')?'':'encoding:'..&fenc)}%)",
-  " ",
-  "%#MiniStatuslineFileinfo#",
-  "%( %{%v:lua.Statusline_macro()%}%)",
-  "%( %{%v:lua.Statusline_search()%}%)",
-  " %p%%",
-  " %l:%c",
-  "%( %{%v:lua.Statusline_selection()%}%)",
-  " 0x%02B",
-  " %*",
-})
+    return table.concat({
+      "[LSP",
+      error > 0 and " 󰅚 " .. error or "",
+      warn > 0 and " 󰀪 " .. warn or "",
+      info > 0 and " 󰋽 " .. info or "",
+      hint > 0 and " 󰌶 " .. hint or "",
+      "]",
+    })
+  end
 
--- Refresh statusline every 100 milliseconds
--- Do not use autocmd for this, it fails to trigger on keymaps and many more
-local statusline_timer = vim.uv.new_timer()
-statusline_timer:start(
-  0,
-  100,
-  vim.schedule_wrap(function()
-    vim.cmd.redrawstatus()
-  end)
-)
+  function Statusline_macro()
+    local register = vim.fn.reg_recording()
+    return register ~= "" and ("[rec @" .. register .. "]") or ""
+  end
 
--- Enter async to avoid blocking UI during plugin startup
-vim.schedule(function()
-  -------------
-  -- PLUGINS --
-  -------------
+  -- Based on https://github.com/nvim-lualine/lualine.nvim/blob/master/lua/lualine/components/searchcount.lua
+  function Statusline_search()
+    if vim.v.hlsearch == 0 then
+      return ""
+    end
 
-  -- The great plugins list
-  vim.pack.add({
-    -- Library
-    { src = "https://github.com/nvim-lua/plenary.nvim" },
-    -- Editing
-    { src = "https://github.com/saghen/blink.cmp", version = vim.version.range("1.*") },
-    { src = "https://github.com/nvim-mini/mini.ai" },
-    { src = "https://github.com/nvim-mini/mini.surround" },
-    { src = "https://github.com/nvim-mini/mini.comment" },
-    { src = "https://github.com/windwp/nvim-autopairs" },
-    { src = "https://github.com/windwp/nvim-ts-autotag" },
-    { src = "https://github.com/chrisgrieser/nvim-spider" },
-    { src = "https://github.com/stevearc/oil.nvim" },
-    -- Viewing
-    { src = "https://github.com/tpope/vim-sleuth" },
-    { src = "https://github.com/lukas-reineke/indent-blankline.nvim" },
-    { src = "https://github.com/nvim-treesitter/nvim-treesitter", version = "main" },
-    { src = "https://github.com/JoosepAlviste/nvim-ts-context-commentstring" },
-    { src = "https://github.com/nvim-tree/nvim-web-devicons" },
+    local ok, result = pcall(vim.fn.searchcount, { maxcount = 99, timeout = 500 })
+    if not ok or next(result) == nil then
+      return ""
+    end
+
+    -- Based on Neovim help files
+    local format = "[%d/%d]"
+    if result.incomplete == 1 then
+      format = "[?/??]"
+    elseif result.incomplete == 2 then
+      format = result.current > result.maxcount and "[>%d/>%d]" or "[%d/>%d]"
+    end
+    return string.format(format, result.current, result.total)
+  end
+
+  -- Based on https://www.reddit.com/r/neovim/comments/z2tgf5/how_to_show_selected_characterline_count_on/
+  function Statusline_selection()
+    local mode = vim.fn.mode()
+    if mode == "v" or mode == "V" or mode == "\22" then
+      local wc = vim.fn.wordcount()
+      if wc.visual_chars ~= nil then
+        local lines = math.abs(vim.fn.line(".") - vim.fn.line("v")) + 1
+        return string.format("%d(%d)x%d", wc.visual_chars, wc.visual_words, lines)
+      end
+    end
+    return ""
+  end
+
+  local spinner_frames = { "⠋", "⠙", "⠹", "⠸", "⠼", "⠴", "⠦", "⠧", "⠇", "⠏" }
+  local spinner_counter = 1
+  function Statusline_spinner()
+    local frame = spinner_frames[spinner_counter]
+    spinner_counter = (spinner_counter % #spinner_frames) + 1
+    return frame
+  end
+
+  -- Ideas from Neovim docs and https://zignar.net/2022/01/21/a-boring-statusline-for-neovim/
+  vim.opt.statusline = table.concat({
+    "%{%v:lua.Statusline_mode()%}",
+    " %<%f",
+    "%( [%M%R%H]%)",
+    "%#MiniStatuslineFilename#",
+    "%( %{%v:lua.Statusline_git()%}%)",
+    "%( %{%v:lua.Statusline_diagnostic()%}%)",
+    "%#Constant#",
+    "%( %{v:lua.vim.lsp.status()?v:lua.Statusline_spinner():''}%)",
+    "%=",
+    "%#MiniStatuslineFilename#",
+    "%{&filetype}",
+    "%#warningmsg#",
+    "%( %{&ff=='unix'?'':'format:'..&ff}%)",
+    "%( %{((&fenc==''||&fenc=='utf-8')?'':'encoding:'..&fenc)}%)",
+    " ",
+    "%#MiniStatuslineFileinfo#",
+    "%( %{%v:lua.Statusline_macro()%}%)",
+    "%( %{%v:lua.Statusline_search()%}%)",
+    " %p%%",
+    " %l:%c",
+    "%( %{%v:lua.Statusline_selection()%}%)",
+    " 0x%02B",
+    " %*",
+  })
+
+  -- Refresh statusline every 100 milliseconds
+  -- Do not use autocmd for this, it fails to trigger on keymaps and many more
+  local statusline_timer = vim.uv.new_timer()
+  statusline_timer:start(
+    0,
+    100,
+    vim.schedule_wrap(function()
+      vim.cmd.redrawstatus()
+    end)
+  )
+
+  -- Enter async to avoid blocking UI during plugin startup
+  vim.schedule(function()
+    -------------
+    -- PLUGINS --
+    -------------
+
+    -- The great plugins list
+    vim.pack.add({
+      -- Library
+      { src = "https://github.com/nvim-lua/plenary.nvim" },
+      -- Editing
+      { src = "https://github.com/saghen/blink.cmp", version = vim.version.range("1.*") },
+      { src = "https://github.com/nvim-mini/mini.ai" },
+      { src = "https://github.com/nvim-mini/mini.surround" },
+      { src = "https://github.com/nvim-mini/mini.comment" },
+      { src = "https://github.com/windwp/nvim-autopairs" },
+      { src = "https://github.com/windwp/nvim-ts-autotag" },
+      { src = "https://github.com/chrisgrieser/nvim-spider" },
+      { src = "https://github.com/stevearc/oil.nvim" },
+      -- Viewing
+      { src = "https://github.com/tpope/vim-sleuth" },
+      { src = "https://github.com/lukas-reineke/indent-blankline.nvim" },
+      { src = "https://github.com/nvim-treesitter/nvim-treesitter", version = "main" },
+      { src = "https://github.com/JoosepAlviste/nvim-ts-context-commentstring" },
+      { src = "https://github.com/nvim-tree/nvim-web-devicons" },
+      -- Git
+      { src = "https://github.com/tpope/vim-fugitive" },
+      { src = "https://github.com/lewis6991/gitsigns.nvim" },
+      -- Search
+      { src = "https://github.com/ibhagwan/fzf-lua" },
+      { src = "https://github.com/MagicDuck/grug-far.nvim", version = vim.version.range("*") },
+      -- LSP
+      { src = "https://github.com/neovim/nvim-lspconfig" },
+      { src = "https://github.com/nvimtools/none-ls.nvim" },
+    })
+
+    -- UI
+    require("nvim-web-devicons").setup({})
+    require("ibl").setup({ indent = { char = "│" }, scope = { enabled = false } })
+
+    -- Editing packages
+    require("mini.ai").setup({})
+    require("mini.surround").setup({})
+    require("mini.comment").setup({
+      options = {
+        custom_commentstring = function()
+          return require("ts_context_commentstring").calculate_commentstring() or vim.bo.commentstring
+        end,
+      },
+    })
+    require("nvim-autopairs").setup({})
+    require("nvim-ts-autotag").setup({})
+
     -- Git
-    { src = "https://github.com/tpope/vim-fugitive" },
-    { src = "https://github.com/lewis6991/gitsigns.nvim" },
-    -- Search
-    { src = "https://github.com/ibhagwan/fzf-lua" },
-    { src = "https://github.com/MagicDuck/grug-far.nvim", version = vim.version.range("*") },
-    -- LSP
-    { src = "https://github.com/neovim/nvim-lspconfig" },
-    { src = "https://github.com/nvimtools/none-ls.nvim" },
-  })
+    require("gitsigns").setup({
+      current_line_blame_formatter = "- [<abbrev_sha>] <author>, <author_time:%R> - <summary>",
+    })
 
-  -- UI
-  require("nvim-web-devicons").setup({})
-  require("ibl").setup({ indent = { char = "│" }, scope = { enabled = false } })
+    -- File editor
+    require("oil").setup({
+      view_options = {
+        show_hidden = true,
+        natural_order = true,
+        is_always_hidden = function(name, _)
+          return name == ".."
+        end,
+      },
+      win_options = { wrap = true },
+      delete_to_trash = true,
+      watch_for_changes = true,
+    })
 
-  -- Editing packages
-  require("mini.ai").setup({})
-  require("mini.surround").setup({})
-  require("mini.comment").setup({
-    options = {
-      custom_commentstring = function()
-        return require("ts_context_commentstring").calculate_commentstring() or vim.bo.commentstring
-      end,
-    },
-  })
-  require("nvim-autopairs").setup({})
-  require("nvim-ts-autotag").setup({})
+    -- Fuzzy Finder
+    require("fzf-lua").setup({
+      files = {
+        formatter = "path.filename_first",
+        multiline = 2,
+        fd_opts = "-t f -H -E '.git/'",
+        cwd_prompt = false,
+      },
+      grep = {
+        formatter = "path.filename_first",
+        multiline = 2,
+        -- https://github.com/ibhagwan/fzf-lua/issues/971
+        rg_opts = "--hidden -g '!.git/' --column --line-number --no-heading --color=always --smart-case --max-columns=4096 --trim -e",
+      },
+      lsp = { formatter = "path.filename_first", multiline = 2 },
+    })
+    require("fzf-lua").register_ui_select()
 
-  -- Git
-  require("gitsigns").setup({ current_line_blame_formatter = "- [<abbrev_sha>] <author>, <author_time:%R> - <summary>" })
+    ----------------
+    -- TREESITTER --
+    ----------------
 
-  -- File editor
-  require("oil").setup({
-    view_options = {
-      show_hidden = true,
-      natural_order = true,
-      is_always_hidden = function(name, _)
-        return name == ".."
-      end,
-    },
-    win_options = { wrap = true },
-    delete_to_trash = true,
-    watch_for_changes = true,
-  })
-
-  -- Fuzzy Finder
-  require("fzf-lua").setup({
-    files = {
-      formatter = "path.filename_first",
-      multiline = 2,
-      fd_opts = "-t f -H -E '.git/'",
-      cwd_prompt = false,
-    },
-    grep = {
-      formatter = "path.filename_first",
-      multiline = 2,
-      -- https://github.com/ibhagwan/fzf-lua/issues/971
-      rg_opts = "--hidden -g '!.git/' --column --line-number --no-heading --color=always --smart-case --max-columns=4096 --trim -e",
-    },
-    lsp = { formatter = "path.filename_first", multiline = 2 },
-  })
-  require("fzf-lua").register_ui_select()
-
-  ----------------
-  -- TREESITTER --
-  ----------------
-
-  local function update_tree_sitter()
+    local function update_tree_sitter()
     --stylua: ignore start
     local languages = {
       -- Programming
@@ -461,184 +470,184 @@ vim.schedule(function()
       -- Vim-specific
       "vim", "vimdoc", "comment", "lua", "luadoc",
     }
-    --stylua: ignore end
+      --stylua: ignore end
 
-    -- Check if `tree-sitter` CLI is installed on system
-    if vim.fn.executable("tree-sitter") == 1 then
-      local treesitter = require("nvim-treesitter")
-      treesitter.install(languages, { summary = true })
-      treesitter.update()
-    else
-      vim.api.nvim_echo(
-        { { "Error: tree-sitter CLI is not installed. Please install it to use nvim-treesitter.", "ErrorMsg" } },
-        true,
-        {}
-      )
-    end
-  end
-
-  -- Based on https://github.com/MeanderingProgrammer/treesitter-modules.nvim#implementing-yourself
-  vim.api.nvim_create_autocmd("FileType", {
-    group = vim.api.nvim_create_augroup("treesitter.setup", {}),
-    callback = function(args)
-      local buf = args.buf
-      local filetype = args.match
-
-      local language = vim.treesitter.language.get_lang(filetype) or filetype
-      if not vim.treesitter.language.add(language) then
-        return
+      -- Check if `tree-sitter` CLI is installed on system
+      if vim.fn.executable("tree-sitter") == 1 then
+        local treesitter = require("nvim-treesitter")
+        treesitter.install(languages, { summary = true })
+        treesitter.update()
+      else
+        vim.api.nvim_echo(
+          { { "Error: tree-sitter CLI is not installed. Please install it to use nvim-treesitter.", "ErrorMsg" } },
+          true,
+          {}
+        )
       end
+    end
 
-      vim.treesitter.start(buf, language)
+    -- Based on https://github.com/MeanderingProgrammer/treesitter-modules.nvim#implementing-yourself
+    vim.api.nvim_create_autocmd("FileType", {
+      group = vim.api.nvim_create_augroup("treesitter.setup", {}),
+      callback = function(args)
+        local buf = args.buf
+        local filetype = args.match
 
-      vim.bo[buf].indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()"
-    end,
-  })
-
-  ------------------
-  -- AUTOCOMPLETE --
-  ------------------
-
-  require("blink.cmp").setup({
-    keymap = { preset = "super-tab" },
-    sources = {
-      default = function(_)
-        local ok, node = pcall(vim.treesitter.get_node)
-        if ok and node and vim.tbl_contains({ "comment", "line_comment", "block_comment" }, node:type()) then
-          return { "path", "buffer" }
-        else
-          return { "lsp", "path", "snippets", "buffer" }
+        local language = vim.treesitter.language.get_lang(filetype) or filetype
+        if not vim.treesitter.language.add(language) then
+          return
         end
+
+        vim.treesitter.start(buf, language)
+
+        vim.bo[buf].indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()"
       end,
-      providers = { buffer = { min_keyword_length = 4 } },
-    },
-    cmdline = {
-      keymap = {
-        preset = "cmdline",
-        ["<Tab>"] = { "select_and_accept", "fallback" },
-        ["<Up>"] = { "select_prev", "fallback" },
-        ["<Down>"] = { "select_next", "fallback" },
+    })
+
+    ------------------
+    -- AUTOCOMPLETE --
+    ------------------
+
+    require("blink.cmp").setup({
+      keymap = { preset = "super-tab" },
+      sources = {
+        default = function(_)
+          local ok, node = pcall(vim.treesitter.get_node)
+          if ok and node and vim.tbl_contains({ "comment", "line_comment", "block_comment" }, node:type()) then
+            return { "path", "buffer" }
+          else
+            return { "lsp", "path", "snippets", "buffer" }
+          end
+        end,
+        providers = { buffer = { min_keyword_length = 4 } },
       },
-      completion = { menu = { auto_show = true } },
-    },
-    completion = {
-      list = { selection = { auto_insert = false } },
-      documentation = { auto_show = true, auto_show_delay_ms = 0 },
-    },
-    signature = { enabled = true },
-    fuzzy = { implementation = "prefer_rust" },
-  })
+      cmdline = {
+        keymap = {
+          preset = "cmdline",
+          ["<Tab>"] = { "select_and_accept", "fallback" },
+          ["<Up>"] = { "select_prev", "fallback" },
+          ["<Down>"] = { "select_next", "fallback" },
+        },
+        completion = { menu = { auto_show = true } },
+      },
+      completion = {
+        list = { selection = { auto_insert = false } },
+        documentation = { auto_show = true, auto_show_delay_ms = 0 },
+      },
+      signature = { enabled = true },
+      fuzzy = { implementation = "prefer_rust" },
+    })
 
-  -------------
-  -- KEYMAPS --
-  -------------
+    -------------
+    -- KEYMAPS --
+    -------------
 
-  -- Leader key
-  vim.g.mapleader = " "
-  vim.g.maplocalleader = "\\"
+    -- Leader key
+    vim.g.mapleader = " "
+    vim.g.maplocalleader = "\\"
 
-  -- A quick function to set keymaps;
-  -- see https://neovim.io/doc/user/lua.html#vim.keymap.set()
-  ---@param mode string|string[]
-  ---@param lhs string
-  ---@param rhs string|function
-  ---@param options? table
-  local function keymap(mode, lhs, rhs, options)
-    vim.keymap.set(mode, lhs, rhs, vim.tbl_extend("force", { noremap = true, silent = true }, options or {}))
-  end
+    -- A quick function to set keymaps;
+    -- see https://neovim.io/doc/user/lua.html#vim.keymap.set()
+    ---@param mode string|string[]
+    ---@param lhs string
+    ---@param rhs string|function
+    ---@param options? table
+    local function keymap(mode, lhs, rhs, options)
+      vim.keymap.set(mode, lhs, rhs, vim.tbl_extend("force", { noremap = true, silent = true }, options or {}))
+    end
 
-  local spider = require("spider")
-  local oil = require("oil")
-  local fzf = require("fzf-lua")
-  local grug = require("grug-far")
+    local spider = require("spider")
+    local oil = require("oil")
+    local fzf = require("fzf-lua")
+    local grug = require("grug-far")
 
-  -- Move cursor by display lines by default
-  vim.tbl_map(function(ops)
-    keymap({ "n", "v", "o", "x" }, ops, "g" .. ops)
-  end, { "j", "k", "0", "^", "$", "<Down>", "<Up>" })
+    -- Move cursor by display lines by default
+    vim.tbl_map(function(ops)
+      keymap({ "n", "v", "o", "x" }, ops, "g" .. ops)
+    end, { "j", "k", "0", "^", "$", "<Down>", "<Up>" })
 
-  -- Better `w`, `e`, and `b` motions
-  vim.tbl_map(function(ops)
-    keymap({ "n", "v", "o", "x" }, ops, function()
-      spider.motion(ops)
-    end, { desc = "Spider-" .. ops })
-  end, { "w", "e", "b", "ge" })
+    -- Better `w`, `e`, and `b` motions
+    vim.tbl_map(function(ops)
+      keymap({ "n", "v", "o", "x" }, ops, function()
+        spider.motion(ops)
+      end, { desc = "Spider-" .. ops })
+    end, { "w", "e", "b", "ge" })
 
-  -- Readline-style movement keymaps
-  vim.keymap.set("i", "<C-a>", "<C-o>^")
-  vim.keymap.set("c", "<C-a>", "<Home>")
-  vim.keymap.set("i", "<C-e>", "<C-o>$")
-  vim.keymap.set("c", "<C-e>", "<End>")
+    -- Readline-style movement keymaps
+    vim.keymap.set("i", "<C-a>", "<C-o>^")
+    vim.keymap.set("c", "<C-a>", "<Home>")
+    vim.keymap.set("i", "<C-e>", "<C-o>$")
+    vim.keymap.set("c", "<C-e>", "<End>")
 
-  -- Fix Lua API keyboard interrupt issue
-  keymap("i", "<C-c>", "<C-[>", { desc = "Escape" })
+    -- Fix Lua API keyboard interrupt issue
+    keymap("i", "<C-c>", "<C-[>", { desc = "Escape" })
 
-  -- Open oil with -
-  keymap({ "n" }, "-", oil.open, { desc = "Open oil.nvim" })
+    -- Open oil with -
+    keymap({ "n" }, "-", oil.open, { desc = "Open oil.nvim" })
 
-  -- Add easy copy/paste to system clipboard
-  keymap({ "n", "x" }, "gy", '"+y', { desc = "Copy to clipboard" })
-  keymap({ "n", "x" }, "gY", '"+Y', { desc = "Copy to clipboard" })
-  keymap({ "n", "x" }, "gp", '"+p', { desc = "Paste to clipboard" })
-  keymap({ "n", "x" }, "gP", '"+P', { desc = "Paste to clipboard" })
+    -- Add easy copy/paste to system clipboard
+    keymap({ "n", "x" }, "gy", '"+y', { desc = "Copy to clipboard" })
+    keymap({ "n", "x" }, "gY", '"+Y', { desc = "Copy to clipboard" })
+    keymap({ "n", "x" }, "gp", '"+p', { desc = "Paste to clipboard" })
+    keymap({ "n", "x" }, "gP", '"+P', { desc = "Paste to clipboard" })
 
-  -- Operate on windows with <M-_> in normal mode
-  vim.tbl_map(function(ops)
-    keymap("n", "<M-" .. ops .. ">", "<C-w>" .. ops)
-  end, { "h", "j", "k", "l", "v", "s", "c" })
-  vim.tbl_map(function(ops)
-    keymap("n", "<M-" .. ops .. ">", "<C-w><" .. ops .. ">")
-  end, { "Left", "Down", "Up", "Right" })
+    -- Operate on windows with <M-_> in normal mode
+    vim.tbl_map(function(ops)
+      keymap("n", "<M-" .. ops .. ">", "<C-w>" .. ops)
+    end, { "h", "j", "k", "l", "v", "s", "c" })
+    vim.tbl_map(function(ops)
+      keymap("n", "<M-" .. ops .. ">", "<C-w><" .. ops .. ">")
+    end, { "Left", "Down", "Up", "Right" })
 
-  -- Allow zz to work in visual mode (for the whole selection)
-  local function center_visual_selection()
-    vim.cmd([[ execute "normal! \<ESC>" ]]) -- Force exit from visual mode
-    vim.api.nvim_win_set_cursor(0, { math.floor((vim.fn.line("'<") + vim.fn.line("'>")) / 2), 0 })
-    vim.cmd([[ execute "normal! zz" ]])
-  end
-  keymap("x", "zz", center_visual_selection, { desc = "Center" })
+    -- Allow zz to work in visual mode (for the whole selection)
+    local function center_visual_selection()
+      vim.cmd([[ execute "normal! \<ESC>" ]]) -- Force exit from visual mode
+      vim.api.nvim_win_set_cursor(0, { math.floor((vim.fn.line("'<") + vim.fn.line("'>")) / 2), 0 })
+      vim.cmd([[ execute "normal! zz" ]])
+    end
+    keymap("x", "zz", center_visual_selection, { desc = "Center" })
 
-  -- Use FzfLua for spelling suggestions
-  pcall(vim.keymap.del, "n", "z=")
-  pcall(vim.keymap.del, "x", "z=")
-  keymap({ "n", "x" }, "z=", fzf.spell_suggest, { desc = "Spelling suggestions" })
+    -- Use FzfLua for spelling suggestions
+    pcall(vim.keymap.del, "n", "z=")
+    pcall(vim.keymap.del, "x", "z=")
+    keymap({ "n", "x" }, "z=", fzf.spell_suggest, { desc = "Spelling suggestions" })
 
-  -- Remove default LSP mappings
-  pcall(vim.keymap.del, "n", "grt")
-  pcall(vim.keymap.del, "n", "grr")
-  pcall(vim.keymap.del, "n", "grn")
-  pcall(vim.keymap.del, "n", "grx")
-  pcall(vim.keymap.del, "n", "gra")
-  pcall(vim.keymap.del, "n", "gri")
+    -- Remove default LSP mappings
+    pcall(vim.keymap.del, "n", "grt")
+    pcall(vim.keymap.del, "n", "grr")
+    pcall(vim.keymap.del, "n", "grn")
+    pcall(vim.keymap.del, "n", "grx")
+    pcall(vim.keymap.del, "n", "gra")
+    pcall(vim.keymap.del, "n", "gri")
 
-  -- LSP mappings
-  keymap("n", "<C-n>", vim.lsp.buf.hover, { desc = "Hover" })
-  keymap("n", "<C-e>", function()
-    vim.diagnostic.open_float(0, { scope = "cursor" })
-  end, { desc = "Diagnostics" })
-  keymap("n", "gr", vim.lsp.buf.rename, { desc = "Rename" })
+    -- LSP mappings
+    keymap("n", "<C-n>", vim.lsp.buf.hover, { desc = "Hover" })
+    keymap("n", "<C-e>", function()
+      vim.diagnostic.open_float(0, { scope = "cursor" })
+    end, { desc = "Diagnostics" })
+    keymap("n", "gr", vim.lsp.buf.rename, { desc = "Rename" })
 
-  -- https://github.com/ibhagwan/fzf-lua/wiki#lsp-single-result
-  keymap("n", "go", function()
-    fzf.lsp_definitions({ jump1 = true })
-  end, { desc = "Goto definition" })
-  keymap("n", "gO", function()
-    fzf.lsp_references({ jump1 = true, includeDeclaration = false })
-  end, { desc = "Goto references" })
+    -- https://github.com/ibhagwan/fzf-lua/wiki#lsp-single-result
+    keymap("n", "go", function()
+      fzf.lsp_definitions({ jump1 = true })
+    end, { desc = "Goto definition" })
+    keymap("n", "gO", function()
+      fzf.lsp_references({ jump1 = true, includeDeclaration = false })
+    end, { desc = "Goto references" })
 
-  keymap("n", "<M-n>", function()
-    vim.diagnostic.jump({ count = 1, float = true })
-  end, { desc = "Next diagnostic" })
-  keymap("n", "<M-e>", function()
-    vim.diagnostic.jump({ count = -1, float = true })
-  end, { desc = "Prev diagnostic" })
+    keymap("n", "<M-n>", function()
+      vim.diagnostic.jump({ count = 1, float = true })
+    end, { desc = "Next diagnostic" })
+    keymap("n", "<M-e>", function()
+      vim.diagnostic.jump({ count = -1, float = true })
+    end, { desc = "Prev diagnostic" })
 
-  -- LSP maappings for both normal and visual modes
-  keymap({ "n", "x" }, "<leader>n", vim.lsp.buf.code_action, { desc = "Code action" })
-  keymap({ "n", "x" }, "<leader>e", vim.lsp.buf.format, { desc = "Format" })
+    -- LSP maappings for both normal and visual modes
+    keymap({ "n", "x" }, "<leader>n", vim.lsp.buf.code_action, { desc = "Code action" })
+    keymap({ "n", "x" }, "<leader>e", vim.lsp.buf.format, { desc = "Format" })
 
-  -- A function to search for TODOs and more
-  local function find_todo()
+    -- A function to search for TODOs and more
+    local function find_todo()
   -- Based on treesitter: https://github.com/nvim-treesitter/nvim-treesitter/blob/master/queries/comment/highlights.scm
 
     --stylua: ignore start
@@ -648,211 +657,212 @@ vim.schedule(function()
       "HACK", "WARNING", "WARN", "FIX", -- Warning
       "FIXME", "BUG", "ERROR", -- Danger
     }
-    --stylua: ignore end
+      --stylua: ignore end
 
-    local start_regex = "^\\s*"
-    local comment_syntaxes = {
-      "//", -- C-like languages
-      "/\\*", -- C-like block comments
-      start_regex .. "\\*", -- C-like block comment continuation lines
-      "#\\s", -- Shell scripts, Python, Ruby, etc. (space to avoid matching hashtags)
-      "<!--", -- HTML, SVG, etc.
-      ";", -- Assembly, Lisp, INI, etc.
-      "--", -- SQL, Lua, etc.
-    }
-    local regexp = "(" .. table.concat(comment_syntaxes, "|") .. ")\\s*(" .. table.concat(tags, "|") .. ")"
+      local start_regex = "^\\s*"
+      local comment_syntaxes = {
+        "//", -- C-like languages
+        "/\\*", -- C-like block comments
+        start_regex .. "\\*", -- C-like block comment continuation lines
+        "#\\s", -- Shell scripts, Python, Ruby, etc. (space to avoid matching hashtags)
+        "<!--", -- HTML, SVG, etc.
+        ";", -- Assembly, Lisp, INI, etc.
+        "--", -- SQL, Lua, etc.
+      }
+      local regexp = "(" .. table.concat(comment_syntaxes, "|") .. ")\\s*(" .. table.concat(tags, "|") .. ")"
 
-    -- Actually initiate the search
-    fzf.grep({ no_esc = true, search = regexp, prompt = "> ", winopts = { title = "Find TODOs" } })
-  end
-
-  -- Function to find and remove all unused packages
-  local function pack_clean()
-    local packages = vim.tbl_map(
-      function(v)
-        return v.spec.name
-      end,
-      vim.tbl_filter(function(v)
-        return not v.active
-      end, vim.pack.get())
-    )
-    if next(packages) == nil then
-      vim.notify("No unused packages to remove.", vim.log.levels.INFO)
-      return
+      -- Actually initiate the search
+      fzf.grep({ no_esc = true, search = regexp, prompt = "> ", winopts = { title = "Find TODOs" } })
     end
-    local confirm = vim.fn.confirm(
-      string.format("Packages: %s\nRemove unused packages?", vim.iter(packages):join(", ")),
-      "&Yes\n&No",
-      2
-    )
-    if confirm == 1 then
-      vim.pack.del(packages)
+
+    -- Function to find and remove all unused packages
+    local function pack_clean()
+      local packages = vim.tbl_map(
+        function(v)
+          return v.spec.name
+        end,
+        vim.tbl_filter(function(v)
+          return not v.active
+        end, vim.pack.get())
+      )
+      if next(packages) == nil then
+        vim.notify("No unused packages to remove.", vim.log.levels.INFO)
+        return
+      end
+      local confirm = vim.fn.confirm(
+        string.format("Packages: %s\nRemove unused packages?", vim.iter(packages):join(", ")),
+        "&Yes\n&No",
+        2
+      )
+      if confirm == 1 then
+        vim.pack.del(packages)
+      end
     end
-  end
 
-  local function toggle_nonascii_hl()
-    local w = vim.w
-    if w._nonascii then
-      pcall(vim.fn.matchdelete, w._nonascii)
-      w._nonascii = nil
-    else
-      w._nonascii = vim.fn.matchadd("MiniTrailspace", "[^\\x00-\\x7F]")
+    local function toggle_nonascii_hl()
+      local w = vim.w
+      if w._nonascii then
+        pcall(vim.fn.matchdelete, w._nonascii)
+        w._nonascii = nil
+      else
+        w._nonascii = vim.fn.matchadd("MiniTrailspace", "[^\\x00-\\x7F]")
+      end
     end
-  end
 
-  local function toggle_trailing_ws_hl()
-    local w = vim.w
-    if w._trailingws then
-      pcall(vim.fn.matchdelete, w._trailingws)
-      w._trailingws = nil
-    else
-      w._trailingws = vim.fn.matchadd("MiniTrailspace", [[\s\+$]])
+    local function toggle_trailing_ws_hl()
+      local w = vim.w
+      if w._trailingws then
+        pcall(vim.fn.matchdelete, w._trailingws)
+        w._trailingws = nil
+      else
+        w._trailingws = vim.fn.matchadd("MiniTrailspace", [[\s\+$]])
+      end
     end
-  end
 
-  -- The basics
-  keymap("n", "<leader>w", "<cmd>w<cr>", { desc = "Save" })
-  keymap("n", "<leader>q", "<cmd>qa!<cr>", { desc = "Quit" })
-  keymap("n", "<leader>o", vim.cmd.nohl, { desc = "Nohlsearch" })
+    -- The basics
+    keymap("n", "<leader>w", "<cmd>w<cr>", { desc = "Save" })
+    keymap("n", "<leader>q", "<cmd>qa!<cr>", { desc = "Quit" })
+    keymap("n", "<leader>o", vim.cmd.nohl, { desc = "Nohlsearch" })
 
-  -- Search and replace
-  keymap("n", "<leader>a", grug.open, { desc = "Replace" })
-  keymap("x", "<leader>a", function()
-    grug.with_visual_selection()
-  end, { desc = "Replace" })
-  keymap("n", "<leader>A", function()
-    grug.open({ prefills = { paths = vim.fn.expand("%") } })
-  end, { desc = "Replace in current file" })
-  keymap("x", "<leader>A", function()
-    grug.with_visual_selection({ prefills = { paths = vim.fn.expand("%") } })
-  end, { desc = "Replace in current file" })
+    -- Search and replace
+    keymap("n", "<leader>a", grug.open, { desc = "Replace" })
+    keymap("x", "<leader>a", function()
+      grug.with_visual_selection()
+    end, { desc = "Replace" })
+    keymap("n", "<leader>A", function()
+      grug.open({ prefills = { paths = vim.fn.expand("%") } })
+    end, { desc = "Replace in current file" })
+    keymap("x", "<leader>A", function()
+      grug.with_visual_selection({ prefills = { paths = vim.fn.expand("%") } })
+    end, { desc = "Replace in current file" })
 
-  -- Search
-  keymap("n", "<leader>r", fzf.resume, { desc = "Resume search" })
-  keymap("n", "<leader>s", fzf.live_grep, { desc = "Search" })
-  keymap("n", "<leader>t", fzf.files, { desc = "Files" })
-  keymap("n", "<leader>x", fzf.lsp_document_symbols, { desc = "Symbols" })
-  keymap("n", "<leader>d", fzf.diagnostics_workspace, { desc = "Diagnostics" })
-  keymap("n", "<leader>f", find_todo, { desc = "Find TODOs" })
-  keymap("n", "<leader>k", fzf.keymaps, { desc = "Keymaps" })
-  -- Search selected text in visual mode
-  keymap("x", "<leader>s", function()
-    fzf.live_grep({ search = table.concat(vim.fn.getregion(vim.fn.getpos("."), vim.fn.getpos("v"))) })
-  end, { desc = "Search" })
+    -- Search
+    keymap("n", "<leader>r", fzf.resume, { desc = "Resume search" })
+    keymap("n", "<leader>s", fzf.live_grep, { desc = "Search" })
+    keymap("n", "<leader>t", fzf.files, { desc = "Files" })
+    keymap("n", "<leader>x", fzf.lsp_document_symbols, { desc = "Symbols" })
+    keymap("n", "<leader>d", fzf.diagnostics_workspace, { desc = "Diagnostics" })
+    keymap("n", "<leader>f", find_todo, { desc = "Find TODOs" })
+    keymap("n", "<leader>k", fzf.keymaps, { desc = "Keymaps" })
+    -- Search selected text in visual mode
+    keymap("x", "<leader>s", function()
+      fzf.live_grep({ search = table.concat(vim.fn.getregion(vim.fn.getpos("."), vim.fn.getpos("v"))) })
+    end, { desc = "Search" })
 
-  -- Plugins (group: `p`)
-  keymap("n", "<leader>pu", function()
-    vim.pack.update()
-  end, { desc = "Pack update" })
-  keymap("n", "<leader>pc", pack_clean, { desc = "Pack clean" })
-  keymap("n", "<leader>pt", update_tree_sitter, { desc = "Tree-sitter" })
+    -- Plugins (group: `p`)
+    keymap("n", "<leader>pu", function()
+      vim.pack.update()
+    end, { desc = "Pack update" })
+    keymap("n", "<leader>pc", pack_clean, { desc = "Pack clean" })
+    keymap("n", "<leader>pt", update_tree_sitter, { desc = "Tree-sitter" })
 
-  -- Git (group: `g`)
-  keymap("n", "<leader>gb", "<cmd>Gitsigns toggle_current_line_blame<cr>", { desc = "Git Blame" })
-  keymap("n", "<leader>gs", fzf.git_status, { desc = "Git Status" })
-  keymap("n", "<leader>gd", "<cmd>Gdiffsplit<cr>", { desc = "Git Diff" })
-  keymap("n", "<leader>gf", "<cmd>G fetch<cr>", { desc = "Git Fetch" })
-  keymap("n", "<leader>gm", "<cmd>G merge<cr>", { desc = "Git Merge" })
-  keymap("n", "<leader>ga", "<cmd>G add %<cr>", { desc = "Git Add" })
-  keymap("n", "<leader>gc", "<cmd>G commit<cr>", { desc = "Git Commit" })
-  keymap("n", "<leader>gp", "<cmd>G push<cr>", { desc = "Git Push" })
+    -- Git (group: `g`)
+    keymap("n", "<leader>gb", "<cmd>Gitsigns toggle_current_line_blame<cr>", { desc = "Git Blame" })
+    keymap("n", "<leader>gs", fzf.git_status, { desc = "Git Status" })
+    keymap("n", "<leader>gd", "<cmd>Gdiffsplit<cr>", { desc = "Git Diff" })
+    keymap("n", "<leader>gf", "<cmd>G fetch<cr>", { desc = "Git Fetch" })
+    keymap("n", "<leader>gm", "<cmd>G merge<cr>", { desc = "Git Merge" })
+    keymap("n", "<leader>ga", "<cmd>G add %<cr>", { desc = "Git Add" })
+    keymap("n", "<leader>gc", "<cmd>G commit<cr>", { desc = "Git Commit" })
+    keymap("n", "<leader>gp", "<cmd>G push<cr>", { desc = "Git Push" })
 
-  -- Git hunks (group: `h`)
-  keymap("n", "<leader>hd", "<cmd>Gitsigns preview_hunk<cr>", { desc = "Diff hunk" })
-  keymap("n", "<leader>hv", "<cmd>Gitsigns select_hunk<cr>", { desc = "Visual select hunk" })
-  keymap("n", "<leader>hn", "<cmd>Gitsigns next_hunk<cr>", { desc = "Next hunk" })
-  keymap("n", "<leader>hp", "<cmd>Gitsigns prev_hunk<cr>", { desc = "Previous hunk" })
-  keymap("n", "<leader>hs", "<cmd>Gitsigns stage_hunk<cr>", { desc = "Stage hunk" })
-  keymap("n", "<leader>hu", "<cmd>Gitsigns undo_stage_hunk<cr>", { desc = "Undo stage hunk" })
-  keymap("n", "<leader>hr", "<cmd>Gitsigns reset_hunk<cr>", { desc = "Reset hunk" })
+    -- Git hunks (group: `h`)
+    keymap("n", "<leader>hd", "<cmd>Gitsigns preview_hunk<cr>", { desc = "Diff hunk" })
+    keymap("n", "<leader>hv", "<cmd>Gitsigns select_hunk<cr>", { desc = "Visual select hunk" })
+    keymap("n", "<leader>hn", "<cmd>Gitsigns next_hunk<cr>", { desc = "Next hunk" })
+    keymap("n", "<leader>hp", "<cmd>Gitsigns prev_hunk<cr>", { desc = "Previous hunk" })
+    keymap("n", "<leader>hs", "<cmd>Gitsigns stage_hunk<cr>", { desc = "Stage hunk" })
+    keymap("n", "<leader>hu", "<cmd>Gitsigns undo_stage_hunk<cr>", { desc = "Undo stage hunk" })
+    keymap("n", "<leader>hr", "<cmd>Gitsigns reset_hunk<cr>", { desc = "Reset hunk" })
 
-  -- Interface (group: `i`)
-  keymap("n", "<leader>in", "<cmd>set number!<cr>", { desc = "Number" })
-  keymap("n", "<leader>iw", "<cmd>set wrap!<cr>", { desc = "Wrap" })
-  keymap("n", "<leader>il", "<cmd>IBLToggle<cr>", { desc = "Indentline" })
-  keymap("n", "<leader>ic", toggle_cursorline, { desc = "Cursorline" })
-  keymap("n", "<leader>is", toggle_signcolumn, { desc = "Sign column" })
-  keymap("n", "<leader>ia", toggle_nonascii_hl, { desc = "Highlight non-ASCII" })
-  keymap("n", "<leader>it", toggle_trailing_ws_hl, { desc = "Highlight trailing whitespace" })
-  keymap("n", "<leader>ib", toggle_background, { desc = "Background" })
+    -- Interface (group: `i`)
+    keymap("n", "<leader>in", "<cmd>set number!<cr>", { desc = "Number" })
+    keymap("n", "<leader>iw", "<cmd>set wrap!<cr>", { desc = "Wrap" })
+    keymap("n", "<leader>il", "<cmd>IBLToggle<cr>", { desc = "Indentline" })
+    keymap("n", "<leader>ic", toggle_cursorline, { desc = "Cursorline" })
+    keymap("n", "<leader>is", toggle_signcolumn, { desc = "Sign column" })
+    keymap("n", "<leader>ia", toggle_nonascii_hl, { desc = "Highlight non-ASCII" })
+    keymap("n", "<leader>it", toggle_trailing_ws_hl, { desc = "Highlight trailing whitespace" })
+    keymap("n", "<leader>ib", toggle_background, { desc = "Background" })
 
-  ---------
-  -- LSP --
-  ---------
+    ---------
+    -- LSP --
+    ---------
 
-  vim.diagnostic.config({
-    virtual_text = false,
-    severity_sort = true,
-    signs = {
-      text = {
-        [vim.diagnostic.severity.ERROR] = "󰅚",
-        [vim.diagnostic.severity.WARN] = "󰀪",
-        [vim.diagnostic.severity.INFO] = "󰋽",
-        [vim.diagnostic.severity.HINT] = "󰌶",
+    vim.diagnostic.config({
+      virtual_text = false,
+      severity_sort = true,
+      signs = {
+        text = {
+          [vim.diagnostic.severity.ERROR] = "󰅚",
+          [vim.diagnostic.severity.WARN] = "󰀪",
+          [vim.diagnostic.severity.INFO] = "󰋽",
+          [vim.diagnostic.severity.HINT] = "󰌶",
+        },
       },
-    },
-  })
+    })
 
-  local _, blink = pcall(require, "blink.cmp")
-  if blink then
-    vim.lsp.config("*", { capabilities = blink.get_lsp_capabilities() })
-  end
+    local _, blink = pcall(require, "blink.cmp")
+    if blink then
+      vim.lsp.config("*", { capabilities = blink.get_lsp_capabilities() })
+    end
 
-  local null_ls = require("null-ls")
+    local null_ls = require("null-ls")
 
-  null_ls.setup({
-    sources = {
-      null_ls.builtins.formatting.prettier,
-      null_ls.builtins.formatting.stylua,
-      null_ls.builtins.formatting.black,
-      null_ls.builtins.formatting.shfmt.with({
-        filetypes = { "sh", "bash", "zsh" },
-        -- https://github.com/mvdan/sh/issues/212
-        args = { "-i", "2", "-ci", "-filename", "$FILENAME" },
-      }),
-    },
-  })
-
-  -- Specific handlers
-  vim.lsp.config("lua_ls", {
-    settings = {
-      Lua = { diagnostics = { globals = { "vim" } }, runtime = { version = "LuaJIT" }, format = { enable = false } },
-    },
-  })
-  vim.lsp.config("rust_analyzer", {
-    settings = {
-      ["rust-analyzer"] = {
-        checkOnSave = true,
-        imports = { granularity = { group = "module" }, prefix = "self" },
-        cargo = { buildScripts = { enable = true } },
-        procMacro = { enable = true },
+    null_ls.setup({
+      sources = {
+        null_ls.builtins.formatting.prettier,
+        null_ls.builtins.formatting.stylua,
+        null_ls.builtins.formatting.black,
+        null_ls.builtins.formatting.shfmt.with({
+          filetypes = { "sh", "bash", "zsh" },
+          -- https://github.com/mvdan/sh/issues/212
+          args = { "-i", "2", "-ci", "-filename", "$FILENAME" },
+        }),
       },
-    },
-  })
-  vim.lsp.config("harper_ls", {
-    settings = {
-      ["harper-ls"] = {
-        dialect = "British",
-        linters = { ToDoHyphen = false, SentenceCapitalization = false, SpellCheck = false, OkToOkay = false },
-      },
-    },
-  })
-  -- https://github.com/LazyVim/LazyVim/discussions/2159
-  vim.lsp.config("html", { init_options = { provideFormatter = false } })
-  vim.lsp.config("cssls", { init_options = { provideFormatter = false } })
+    })
 
-  -- Enable all LSP servers (installed system-wide via pacman/paru)
-  vim.lsp.enable({
-    "bashls",
-    "cssls",
-    "harper_ls",
-    "html",
-    "lua_ls",
-    "pyright",
-    "rust_analyzer", -- provided by rustup: `rustup component add rust-analyzer`
-    "ts_ls",
-  })
-end)
+    -- Specific handlers
+    vim.lsp.config("lua_ls", {
+      settings = {
+        Lua = { diagnostics = { globals = { "vim" } }, runtime = { version = "LuaJIT" }, format = { enable = false } },
+      },
+    })
+    vim.lsp.config("rust_analyzer", {
+      settings = {
+        ["rust-analyzer"] = {
+          checkOnSave = true,
+          imports = { granularity = { group = "module" }, prefix = "self" },
+          cargo = { buildScripts = { enable = true } },
+          procMacro = { enable = true },
+        },
+      },
+    })
+    vim.lsp.config("harper_ls", {
+      settings = {
+        ["harper-ls"] = {
+          dialect = "British",
+          linters = { ToDoHyphen = false, SentenceCapitalization = false, SpellCheck = false, OkToOkay = false },
+        },
+      },
+    })
+    -- https://github.com/LazyVim/LazyVim/discussions/2159
+    vim.lsp.config("html", { init_options = { provideFormatter = false } })
+    vim.lsp.config("cssls", { init_options = { provideFormatter = false } })
+
+    -- Enable all LSP servers (installed system-wide via pacman/paru)
+    vim.lsp.enable({
+      "bashls",
+      "cssls",
+      "harper_ls",
+      "html",
+      "lua_ls",
+      "pyright",
+      "rust_analyzer", -- provided by rustup: `rustup component add rust-analyzer`
+      "ts_ls",
+    })
+  end)
+end
 
 -------------------------
 -- STARTUP PERFORMANCE --
