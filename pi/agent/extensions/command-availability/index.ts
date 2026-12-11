@@ -17,6 +17,10 @@ const POTENTIAL_COMMANDS: readonly CommandInfo[] = [
 	{ name: "git", purpose: "work with git repositories" },
 	{ name: "gh", purpose: "work with GitHub" },
 	{ name: "delta", purpose: "review git diffs" },
+	{ name: "pandoc", purpose: "convert documents between formats" },
+	{ name: "top", purpose: "inspect system processes" },
+	{ name: "qalc", purpose: "do quick calculations" },
+	{ name: "trash", purpose: "send files to the trash" },
 	{ name: "xsel", purpose: "access the clipboard" },
 ];
 
