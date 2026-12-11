@@ -39,10 +39,8 @@ set $bar ~/.config/polybar/launch.sh
 set $locker betterlockscreen -l dim
 set $powersaving ~/.config/i3/scripts/xidlehook
 set $powermenu ~/.config/i3/scripts/powermenu
-set $powerprofiles ~/.config/i3/scripts/power-profiles
-set $audiooutput ~/.config/i3/scripts/audio-output
+set $quicksettings ~/.config/i3/scripts/quick-settings
 set $screenshot flameshot gui
-set $screenshot_clipboard flameshot gui -c
 
 ############
 ### Gaps ###
@@ -95,8 +93,7 @@ client.background       $bg
 bindsym $mod+Return exec $term
 bindsym $mod+d exec $launcher
 bindsym $mod+n exec $files
-bindsym $mod+u exec $screenshot
-bindsym $mod+Shift+u exec $screenshot_clipboard
+bindsym $mod+Shift+s exec $screenshot
 
 # Web applications (with private modes)
 bindsym $mod+w exec firefox
@@ -107,8 +104,7 @@ bindsym $mod+Shift+c exec chromium --incognito
 # Power utilities
 bindsym $mod+Shift+e exec $powermenu
 bindsym $mod+l exec $locker
-bindsym $mod+p exec $powerprofiles
-bindsym $mod+Shift+p exec $audiooutput
+bindsym $mod+p exec $quicksettings
 
 # Toggle polybar show/hide
 bindsym $mod+b exec polybar-msg cmd toggle

@@ -1,0 +1,39 @@
+#!/usr/bin/env bash
+
+wifi_state=$(nmcli radio wifi 2>/dev/null)
+bluetooth_state=$(bluetoothctl show 2>/dev/null | awk -F': ' '/Powered:/{print $2; exit}')
+
+mark() {
+    [[ "$1" == "$2" ]] && echo "• $3: $4" || echo "  $3: $5"
+}
+
+entries=(
+    "$(mark enabled "$wifi_state" "Wi-Fi" "on" "off")"
+    "$(mark yes "$bluetooth_state" "Bluetooth" "on" "off")"
+    "  Power Profiles"
+    "  Audio Output"
+)
+
+selection=$(printf '%s\n' "${entries[@]}" | rofi -dmenu -p '' -i -theme ~/.config/rofi/option-menu.rasi)
+clean="${selection#• }"
+clean="${clean#  }"
+clean="${clean%%: *}"
+
+case "$clean" in
+    "Wi-Fi")
+        if [[ "$wifi_state" == "enabled" ]]; then
+            nmcli radio wifi off
+        else
+            nmcli radio wifi on
+        fi
+        ;;
+    "Bluetooth")
+        if [[ "$bluetooth_state" == "yes" ]]; then
+            bluetoothctl power off
+        else
+            bluetoothctl power on
+        fi
+        ;;
+    "Power Profiles") ~/.config/i3/scripts/power-profiles ;;
+    "Audio Output")   ~/.config/i3/scripts/audio-output ;;
+esac
