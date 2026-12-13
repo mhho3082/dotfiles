@@ -7,6 +7,9 @@
 git clone https://github.com/mhho3082/dotfiles.git --depth=1
 cd dotfiles
 
+# Optional: enable the fast Bash git prompt later by running `gitstatus-install`
+# from an interactive shell. It will clone gitstatus into ~/.gitstatus.
+
 # Copy/update to ~/.config and ~/.pi/agent (backup first if needed)
 ./copy-to-config.sh
 ```

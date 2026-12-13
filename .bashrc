@@ -266,38 +266,57 @@ fi
 
 # == Prompt ==
 
-# https://linuxvox.com/blog/bash-ps1-line-wrap-issue-with-non-printing-characters-from-an-external-command/
+# Optional fast git status prompt via gitstatus.
+# Run `gitstatus-install` once to clone it into ~/.gitstatus.
+_GITSTATUS_READY=
 
-# Detect an in-progress rebase/merge/cherry-pick/revert/bisect/am action
-function bash-git-action {
-  local git_dir="$1"
-  [ -z "$git_dir" ] && return
-  if [ -f "$git_dir/rebase-merge/interactive" ]; then
-    echo "rebase-i"
-  elif [ -d "$git_dir/rebase-merge" ]; then
-    echo "rebase-m"
-  elif [ -d "$git_dir/rebase-apply" ]; then
-    if [ -f "$git_dir/rebase-apply/rebasing" ]; then
-      echo "rebase"
-    elif [ -f "$git_dir/rebase-apply/applying" ]; then
-      echo "am"
-    else
-      echo "am/rebase"
-    fi
-  elif [ -f "$git_dir/MERGE_HEAD" ]; then
-    echo "merge"
-  elif [ -f "$git_dir/CHERRY_PICK_HEAD" ]; then
-    echo "cherry-pick"
-  elif [ -f "$git_dir/REVERT_HEAD" ]; then
-    echo "revert"
-  elif [ -f "$git_dir/BISECT_LOG" ]; then
-    echo "bisect"
+function _gitstatus_start {
+  [[ -n "${_GITSTATUS_READY:-}" ]] && return 0
+
+  local gitstatus_plugin="$HOME/.gitstatus/gitstatus.plugin.sh"
+  [[ -r "$gitstatus_plugin" ]] || return 1
+
+  source "$gitstatus_plugin" || return 1
+  gitstatus_start -s -1 -u -1 -c -1 -d -1 || return 1
+  _GITSTATUS_READY=1
+}
+
+function gitstatus-install {
+  local gitstatus_dir="$HOME/.gitstatus"
+  local gitstatus_plugin="$gitstatus_dir/gitstatus.plugin.sh"
+
+  if [[ -r "$gitstatus_plugin" ]]; then
+    _gitstatus_start
+    return
   fi
+
+  if [[ -e "$gitstatus_dir" ]]; then
+    echo "gitstatus-install: $gitstatus_dir exists but is not a gitstatus checkout" >&2
+    return 1
+  fi
+
+  git clone --depth=1 https://github.com/romkatv/gitstatus.git "$gitstatus_dir" || return
+  _gitstatus_start
 }
 
 function bash-git-status {
-  local git_dir=$(git rev-parse --git-dir 2>/dev/null)
-  [ -z "$git_dir" ] && return
+  local gitstatus_plugin
+  git rev-parse --git-dir &>/dev/null || return
+  gitstatus_plugin="$HOME/.gitstatus/gitstatus.plugin.sh"
+
+  if [[ ! -r "$gitstatus_plugin" ]]; then
+    local S=$'\x01' E=$'\x02'
+    local RESET="${S}"$'\033[0m'"${E}"
+    local DIM="${S}"$'\033[38;5;242m'"${E}"
+    local YELLOW="${S}"$'\033[33m'"${E}"
+    echo -e "${YELLOW}(${DIM}(?)${RESET}${YELLOW})${RESET}"
+    return
+  fi
+
+  _gitstatus_start || return
+
+  gitstatus_query -d "$PWD" || return
+  [[ "$VCS_STATUS_RESULT" == ok-sync ]] || return
 
   local S=$'\x01' E=$'\x02'
   local RESET="${S}"$'\033[0m'"${E}"
@@ -309,73 +328,55 @@ function bash-git-status {
   local RED_BOLD="${S}"$'\033[1;31m'"${E}"
 
   local output=""
+  local branch="$VCS_STATUS_LOCAL_BRANCH"
+  local remote_branch="$VCS_STATUS_REMOTE_BRANCH"
 
-  local upstream=""
-  local has_upstream=false
-  if upstream=$(git rev-parse --abbrev-ref --symbolic-full-name @{u} 2>/dev/null); then
-    has_upstream=true
-    local diff=$(git rev-list --left-right --count HEAD...@{u} 2>/dev/null)
-    [ "$(echo "$diff" | awk '{print $1}')" -gt 0 ] && output+="↑"
-    [ "$(echo "$diff" | awk '{print $2}')" -gt 0 ] && output+="↓"
+  if (( VCS_STATUS_COMMITS_AHEAD > 0 )); then
+    output+="↑"
   fi
-  if [ "$(git rev-list --walk-reflogs --ignore-missing --count refs/stash 2>/dev/null)" -gt 0 ]; then
+  if (( VCS_STATUS_COMMITS_BEHIND > 0 )); then
+    output+="↓"
+  fi
+  if (( VCS_STATUS_STASHES > 0 )); then
     output+="${DIM}⚑${RESET}"
   fi
   [ -n "$output" ] && output+=" "
 
-  local action=$(bash-git-action "$git_dir")
+  local action="$VCS_STATUS_ACTION"
+  [ "$action" = cherry ] && action="cherry-pick"
   [ -n "$action" ] && output+="${DIM}${action}${RESET} "
 
-  local has_staged=false has_unstaged=false has_untracked=false has_conflict=false
-  while IFS= read -r line; do
-    local x="${line:0:1}" y="${line:1:1}"
-    if [[ "$x" == "?" ]]; then
-      has_untracked=true
-    elif [[ "$x" == "U" || "$y" == "U" || ("$x" == "A" && "$y" == "A") || ("$x" == "D" && "$y" == "D") ]]; then
-      has_conflict=true
-    else
-      [[ "$x" != " " ]] && has_staged=true
-      if [[ "$y" == "D" ]]; then
-        has_untracked=true
-      elif [[ "$y" != " " ]]; then
-        has_unstaged=true
-      fi
-    fi
-  done < <(git status --porcelain 2>/dev/null)
+  if (( VCS_STATUS_NUM_CONFLICTED > 0 )); then
+    output+="${RED}✗${RESET} "
+  fi
 
-  $has_conflict && output+="${RED}✗${RESET} "
-
-  local branch=$(git symbolic-ref --short -q HEAD 2>/dev/null)
-  if $has_upstream; then
+  if [ -n "$remote_branch" ]; then
     output+="${DIM}󰊢 ${RESET}"
-    local remote_branch="${upstream#*/}"
-    if [ -n "$remote_branch" ] && [ "$remote_branch" != "$branch" ]; then
+    if [ -n "$branch" ] && [ "$remote_branch" != "$branch" ]; then
       output+="${DIM}(${remote_branch})${RESET} "
     fi
   fi
 
-  local tag=$(git describe --tags --exact-match 2>/dev/null)
-  local sha=$(git rev-parse --short HEAD 2>/dev/null)
   if [ -n "$branch" ]; then
     output+="${YELLOW}$branch${RESET}"
-  elif [ -n "$tag" ]; then
-    output+="${DIM}#${YELLOW}$tag${RESET}"
+  elif [ -n "$VCS_STATUS_TAG" ]; then
+    output+="${DIM}#${YELLOW}$VCS_STATUS_TAG${RESET}"
   else
-    output+="${DIM}@${YELLOW}$sha${RESET}"
+    output+="${DIM}@${YELLOW}${VCS_STATUS_COMMIT:0:8}${RESET}"
   fi
 
   local status_color="" status_symbol=""
-  if $has_staged; then
-    if $has_untracked; then
+  if (( VCS_STATUS_NUM_STAGED > 0 )); then
+    if (( VCS_STATUS_NUM_UNTRACKED > 0 )); then
       status_color="$YELLOW_BOLD" && status_symbol="?"
-    elif $has_unstaged; then
+    elif (( VCS_STATUS_NUM_UNSTAGED > 0 )); then
       status_color="$YELLOW_BOLD" && status_symbol="!"
     else
       status_color="$GREEN_BOLD" && status_symbol="+"
     fi
-  elif $has_untracked; then
+  elif (( VCS_STATUS_NUM_UNTRACKED > 0 )); then
     status_color="$RED_BOLD" && status_symbol="?"
-  elif $has_unstaged; then
+  elif (( VCS_STATUS_NUM_UNSTAGED > 0 )); then
     status_color="$RED_BOLD" && status_symbol="!"
   fi
 
@@ -385,6 +386,8 @@ function bash-git-status {
 
   echo -e "${YELLOW}(${RESET}${output}${YELLOW})${RESET}"
 }
+
+_gitstatus_start >/dev/null 2>&1 || true
 
 function bash-prompt {
   status="$?"
@@ -424,8 +427,10 @@ function bash-prompt {
 
   PS1+="${BLUE}\w ${RESET}"
 
-  if git rev-parse --git-dir &>/dev/null; then
-    PS1+="\$(bash-git-status) "
+  local git_status
+  git_status="$(bash-git-status)"
+  if [ -n "$git_status" ]; then
+    PS1+="$git_status "
   fi
 
   if [ $status -eq 0 ]; then
