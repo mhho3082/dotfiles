@@ -753,6 +753,9 @@ else
     keymap("n", "<leader>pu", function()
       vim.pack.update()
     end, { desc = "Pack update" })
+    keymap("n", "<leader>pl", function()
+      vim.pack.update(nil, { force = true, target = "lockfile" })
+    end, { desc = "Pack lockfile" })
     keymap("n", "<leader>pc", pack_clean, { desc = "Pack clean" })
     keymap("n", "<leader>pt", update_tree_sitter, { desc = "Tree-sitter" })
 
