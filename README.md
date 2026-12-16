@@ -74,7 +74,6 @@ refer to their respective documentation for installation details:
     - [`pi-context-view`](https://www.npmjs.com/package/pi-context-view)
     - [`bladebro`](https://www.npmjs.com/package/bladebro)
     - [`@aliou/pi-guardrails`](https://www.npmjs.com/package/@aliou/pi-guardrails)
-    - [`pi-claude-code-ui`](https://www.npmjs.com/package/pi-claude-code-ui)
   - [`tree-sitter-cli`](https://github.com/tree-sitter/tree-sitter) (required by Neovim's Treesitter)
   - [`github-cli`](https://cli.github.com/)
   - [`delta`](https://dandavison.github.io/delta/)
