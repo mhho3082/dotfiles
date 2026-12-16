@@ -146,8 +146,8 @@ function o {
     # For macOS
     open "${@:-.}" 2>/dev/null &
     disown
-  elif grep -qEi "(Microsoft|WSL)" /proc/sys/kernel/osrelease &>/dev/null; then
-    # Open in File Explorer (for WSL)
+  elif command -v explorer.exe >/dev/null 2>&1; then
+    # Open in File Explorer
     # https://stackoverflow.com/q/38086185
     explorer.exe "${@:-.}"
     (($? == 1))
