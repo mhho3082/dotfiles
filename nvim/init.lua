@@ -433,14 +433,11 @@ else
       files = {
         formatter = "path.filename_first",
         multiline = 2,
-        fd_opts = "-t f -H -E '.git/'",
         cwd_prompt = false,
       },
       grep = {
         formatter = "path.filename_first",
         multiline = 2,
-        -- https://github.com/ibhagwan/fzf-lua/issues/971
-        rg_opts = "--hidden -g '!.git/' --column --line-number --no-heading --color=always --smart-case --max-columns=4096 --trim -e",
       },
       lsp = { formatter = "path.filename_first", multiline = 2 },
     })
