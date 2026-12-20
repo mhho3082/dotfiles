@@ -87,6 +87,15 @@ export function createPoePointBalanceTracker(
 		refreshTimeout = undefined;
 	}
 
+	function scheduleRefresh(delayMs: number) {
+		if (!enabled) return;
+		if (refreshTimeout) return;
+		refreshTimeout = setTimeout(() => {
+			refreshTimeout = undefined;
+			void refresh();
+		}, delayMs);
+	}
+
 	function requestRefresh(force = false) {
 		if (!enabled) return;
 		if (refreshInFlight) {
@@ -101,15 +110,12 @@ export function createPoePointBalanceTracker(
 			lastRefreshAttemptAt === 0 ||
 			elapsed >= POE_BALANCE_EVENT_REFRESH_COOLDOWN_MS
 		) {
-			void refresh();
+			clearRefreshTimeout();
+			scheduleRefresh(0);
 			return;
 		}
 
-		if (refreshTimeout) return;
-		refreshTimeout = setTimeout(() => {
-			refreshTimeout = undefined;
-			void refresh();
-		}, POE_BALANCE_EVENT_REFRESH_COOLDOWN_MS - elapsed);
+		scheduleRefresh(POE_BALANCE_EVENT_REFRESH_COOLDOWN_MS - elapsed);
 	}
 
 	async function refresh() {

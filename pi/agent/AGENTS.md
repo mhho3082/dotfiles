@@ -35,6 +35,11 @@ Read the nearest `SPECS.md`, `AGENTS.md`, and `README.md` before changing anythi
 - Review `git status` and `git diff` before committing.
 - Only commit, push, or open PRs when asked.
 - Do not amend, rebase, or force-push unless explicitly requested.
+- Keep deliverables boring: optimize for plain, simple, and durable output rather than eye-catching or novel work.
+- Prefer familiar patterns, restrained visuals, and minimal ceremony.
+- Treat subtle UX details as part of the deliverable: keyboard navigation, focus states, screen-reader/voiceover support, sensible defaults, clear labels, predictable behavior, and low-friction recovery paths.
+- If a detail is easy to miss but important in real use, implement it anyway.
+- Avoid decorative flourishes unless the user explicitly asks for them.
 - Match existing UI conventions first.
 - Use semantic elements and keep controls keyboard-operable.
 - Use multiples of 4 for constant numbers in UI design (eg CSS).
