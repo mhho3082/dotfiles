@@ -268,6 +268,8 @@ fi
 
 # Optional fast git status prompt via gitstatus.
 # Run `gitstatus-install` once to clone it into ~/.gitstatus.
+# On machines where this loads really slowly,
+# set NO_GIT_PROMPT to any nonempty value to replace the git status segment with `(-)`.
 _GITSTATUS_READY=
 
 function _gitstatus_start {
@@ -302,6 +304,16 @@ function gitstatus-install {
 function bash-git-status {
   local gitstatus_plugin
   git rev-parse --git-dir &>/dev/null || return
+
+  if [[ -n "${NO_GIT_PROMPT:-}" ]]; then
+    local S=$'\x01' E=$'\x02'
+    local RESET="${S}"$'\033[0m'"${E}"
+    local DIM="${S}"$'\033[38;5;242m'"${E}"
+    local YELLOW="${S}"$'\033[33m'"${E}"
+    echo -e "${YELLOW}(${DIM}(-)${RESET}${YELLOW})${RESET}"
+    return
+  fi
+
   gitstatus_plugin="$HOME/.gitstatus/gitstatus.plugin.sh"
 
   if [[ ! -r "$gitstatus_plugin" ]]; then
