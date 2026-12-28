@@ -34,6 +34,7 @@ Read the nearest `SPECS.md`, `AGENTS.md`, and `README.md` before changing anythi
 
 - Review `git status` and `git diff` before committing.
 - Only commit, push, or open PRs when asked.
+- When writing git commit messages, loosely follow a conventional-commit style: lower-case types like `feat:`, `fix:`, `chore:`, etc., together with an on-point description.
 - Do not amend, rebase, or force-push unless explicitly requested.
 - Keep deliverables boring: optimize for plain, simple, and durable output rather than eye-catching or novel work.
 - Prefer familiar patterns, restrained visuals, and minimal ceremony.
