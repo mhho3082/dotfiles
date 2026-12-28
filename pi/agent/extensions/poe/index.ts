@@ -399,7 +399,7 @@ export default async function (pi: ExtensionAPI) {
 		name: "Poe",
 		baseUrl: POE_API_BASE,
 		apiKey: "$POE_API_KEY",
-		api: "openai-responses",
+		api: "openai-completions",
 		authHeader: true,
 		refreshModels: loadExtraModels,
 		oauth: {
