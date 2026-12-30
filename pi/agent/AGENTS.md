@@ -8,12 +8,12 @@ Read the nearest `SPECS.md`, `AGENTS.md`, and `README.md` before changing anythi
 - Start by naming the intended end state, the boundaries involved, and the files, modules, or layers that should own the change.
 - Ask clarifying questions whenever the request leaves room for multiple valid implementations.
 - Keep the implementation inside the existing architecture and dependency set; introduce a new helper, seam, interface, or component when that is the cleanest way to place responsibility.
-- Choose the smallest complete slice that delivers the requested outcome.
-- When a request spans several concerns, split the work into stages and confirm the first slice before widening scope.
+- Keep changes scoped to what is needed for the correct solution; do not modify unrelated code or behavior.
+- When a request spans several concerns, split the work into stages and confirm the first stage before widening scope.
 - Prefer cohesive refactors that improve clarity, ownership, and testability over a locally faster but more entangled change.
 - Add adjacent cleanup only when it strengthens the same design goal or is required for the new behavior to fit cleanly.
 - Mention adjacent issues instead of silently fixing them.
-- If the task starts to grow beyond the original slice, pause and confirm the updated approach.
+- If the task starts to grow beyond the original scope, pause and confirm the updated approach.
 - Update the relevant docs when behavior changes.
 - Run the project’s checks when possible; if verification is not possible, say so clearly.
 
@@ -34,7 +34,7 @@ Read the nearest `SPECS.md`, `AGENTS.md`, and `README.md` before changing anythi
 
 - Review `git status` and `git diff` before committing.
 - Only commit, push, or open PRs when asked.
-- When writing git commit messages, loosely follow a conventional-commit style: lower-case types like `feat:`, `fix:`, `chore:`, etc., together with an on-point description.
+- When writing git commit messages, loosely follow a conventional-commit style: lower-case types like `feat:`, `fix:`, `chore:`, etc., with an on-point description. Also add message body where appropriate.
 - Do not amend, rebase, or force-push unless explicitly requested.
 - Keep deliverables boring: optimize for plain, simple, and durable output rather than eye-catching or novel work.
 - Prefer familiar patterns, restrained visuals, and minimal ceremony.

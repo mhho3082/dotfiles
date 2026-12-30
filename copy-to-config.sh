@@ -62,14 +62,25 @@ ignore_patterns=(
   "pi/agent/sessions/"
 )
 
-# Get all Git files in this repo
-# https://stackoverflow.com/a/9429887
-dotfiles=$(git ls-files | grep -Ev $(
-  IFS='|'
-  echo "${ignore_patterns[*]}"
-))
+# Get all files in this repo, including untracked additions
+list_repo_files() {
+  if command -v fd &>/dev/null; then
+    fd --hidden --no-ignore --exclude .git --type f
+  else
+    find . \
+      \( -path './.git' -o -path './.git/*' \) -prune -o \
+      -type f -print \
+      | sed 's#^\./##'
+  fi
+}
 
-# Map tracked files to their on-disk destination
+dotfiles=$(list_repo_files \
+  | grep -Ev $(
+    IFS='|'
+    echo "${ignore_patterns[*]}"
+  ))
+
+# Map dotfiles to their on-disk destination
 config_path_for() {
   local dotfile=$1
 
@@ -117,7 +128,6 @@ config_path_for() {
   esac
 }
 
-# Copy executable attribute
 copy_chmod() {
   local src=$1
   local dst=$2
@@ -128,14 +138,11 @@ copy_chmod() {
   fi
 }
 
-# Show diff (if needed) and ask for confirmation to copy
 diff_and_ask() {
   local src=$1
   local dst=$2
 
-  # Ask user for confirmation
   if [[ -f "$dst" ]]; then
-    # Show diff first
     if command -v delta &>/dev/null; then
       delta "$dst" "$src"
     else
@@ -147,8 +154,6 @@ diff_and_ask() {
   echo
 
   if [[ "$answer" =~ ^[yY]$ ]]; then
-    # Copy file from source to destination,
-    # creating necessary dirs if needed
     echo "${DIM}Copying $src to $dst...${RESET}"
     mkdir -p $(dirname "$dst")
     cp "$src" "$dst"
@@ -168,21 +173,11 @@ if [ -n "$git_username" ] || [ -n "$git_email" ] || [ -n "$git_signingkey" ]; th
   git config --global --unset user.signingkey
 fi
 
-# For every file in this repo
+# For every dotfile in this repo
 for dotfile in $dotfiles; do
-  # If the file is not found (deleted from filesystem, but not `git rm` yet), skip it
-  # Use red output to alert user to handle the Git issues
-  if [[ ! -f $dotfile ]]; then
-    echo "${DIM}Cannot find $dotfile (likely deleted), skipping...${RESET}"
-
-    continue
-  fi
-
   config_file=$(config_path_for "$dotfile")
 
-  # No need to handle unmodified files (execpt executable attribute)
   if [[ -f "$config_file" ]] && cmp -s "$dotfile" "$config_file"; then
-    # Make necessary files executable (for unmodified files)
     copy_chmod $dotfile $config_file
 
     continue
@@ -190,7 +185,6 @@ for dotfile in $dotfiles; do
 
   diff_and_ask "$dotfile" "$config_file"
 
-  # Make necessary files executable (for newly created / modified files)
   copy_chmod $dotfile $config_file
 done
 

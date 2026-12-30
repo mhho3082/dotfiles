@@ -11,7 +11,6 @@ const POTENTIAL_COMMANDS: readonly CommandInfo[] = [
 	{ name: "fd", purpose: "find files and directories", preferOver: "find" },
 	{ name: "jq", purpose: "query JSON" },
 	{ name: "bat", purpose: "view files with formatting", preferOver: "cat" },
-	{ name: "eza", purpose: "list directories", preferOver: "ls" },
 	{ name: "fzf", purpose: "interactively filter or select" },
 	{ name: "zoxide", purpose: "jump to frequently used directories" },
 	{ name: "git", purpose: "work with git repositories" },

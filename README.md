@@ -72,7 +72,6 @@ refer to their respective documentation for installation details:
     - [`@juicesharp/rpiv-ask-user-question`](https://www.npmjs.com/package/@juicesharp/rpiv-ask-user-question)
     - [`@juicesharp/rpiv-btw`](https://www.npmjs.com/package/@juicesharp/rpiv-btw)
     - [`pi-context-view`](https://www.npmjs.com/package/pi-context-view)
-    - [`bladebro`](https://www.npmjs.com/package/bladebro)
     - [`@aliou/pi-guardrails`](https://www.npmjs.com/package/@aliou/pi-guardrails)
   - [`tree-sitter-cli`](https://github.com/tree-sitter/tree-sitter) (required by Neovim's Treesitter)
   - [`github-cli`](https://cli.github.com/)
